@@ -1,0 +1,16 @@
+.weather {
+    font-family: 'Orbitron', sans-serif;
+    color: #00ffcc;
+    text-align: center;
+    background: linear-gradient(135deg, #1f1c2c, #928dab);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0, 255, 204, 0.5);
+  }
+  
+  .loading {
+    font-family: 'Orbitron', sans-serif;
+    color: #00ffcc;
+    text-align: center;
+    padding: 20px;
+  }

@@ -27,3 +27,11 @@ _Avoid_: Max wind
 **Wind Direction**:
 The direction the wind blows from. A south-westerly comes from the south-west.
 _Avoid_: Heading, bearing
+
+**Wind Band**:
+One of four named strengths, set by Wind Speed alone and grouped from the Beaufort scale: calm (0-3), breezy (4-5), strong (6-7) and gale (8 and above).
+_Avoid_: Severity, warning level
+
+**Daily Peak**:
+The highest Wind Speed and the highest Gust across one whole calendar day at a Place. The two may come from different hours.
+_Avoid_: Daily max, daily average

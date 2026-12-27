@@ -9,10 +9,19 @@ interface WindFlowProps {
   snowing: boolean;
   /** Cloud Cover, 0–100 %; 0 draws a clear sky. */
   cloudCover: number;
+  /** 0 at night to 1 in full day; streaks are lightened against a day sky. */
+  daylight: number;
 }
 
 const RAIN_COLOR = 'rgb(205, 228, 255)';
 const CLOUD_COLOR = '214, 222, 232';
+
+/** The colour mixed toward white by the given share, so it stands out on a blue sky. */
+function lighten(hex: string, share: number): string {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const mix = (c: number) => Math.round(c + (255 - c) * share);
+  return `rgb(${mix(r!)}, ${mix(g!)}, ${mix(b!)})`;
+}
 
 /** One soft round puff, drawn once and stamped many times. */
 function makePuff(): HTMLCanvasElement | null {
@@ -36,7 +45,7 @@ function makePuff(): HTMLCanvasElement | null {
  * and is blown sideways by the wind; snow drifts down slowly. Decorative: hidden from
  * assistive technology, and drawn once without motion when the user prefers reduced motion.
  */
-export function WindFlow({ windDirection, windSpeed, color, rainRate, snowing, cloudCover }: WindFlowProps) {
+export function WindFlow({ windDirection, windSpeed, color, rainRate, snowing, cloudCover, daylight }: WindFlowProps) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -62,10 +71,12 @@ export function WindFlow({ windDirection, windSpeed, color, rainRate, snowing, c
     // Cloud, seen from above like the streaks, higher up so it drifts more slowly.
     const cover = Math.min(Math.max(cloudCover, 0), 100) / 100;
     const cloudPx = windPx * 0.3;
-    const puffAlpha = 0.08 + cover * 0.05;
+    // A day sky is already greyed by cloud, so the puffs are fainter on it.
+    const puffAlpha = (0.08 + cover * 0.05) * (1 - daylight * 0.35);
     const puff = cover > 0 ? makePuff() : null;
     // Under a full sky the streaks lose a little of their brightness.
-    const streakAlpha = 0.5 * (1 - cover * 0.2);
+    const streakAlpha = 0.5 * (1 - cover * 0.2) * (1 + daylight * 0.3);
+    const streakColor = lighten(color, daylight * 0.5);
 
     let w = 0;
     let h = 0;
@@ -123,7 +134,7 @@ export function WindFlow({ windDirection, windSpeed, color, rainRate, snowing, c
         }
       }
 
-      g.strokeStyle = color;
+      g.strokeStyle = streakColor;
       for (const s of streaks) {
         const len = streakLength * s.depth;
         if (!still) {
@@ -182,7 +193,7 @@ export function WindFlow({ windDirection, windSpeed, color, rainRate, snowing, c
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', onResize);
     };
-  }, [windDirection, windSpeed, color, rainRate, snowing, cloudCover]);
+  }, [windDirection, windSpeed, color, rainRate, snowing, cloudCover, daylight]);
 
   return <canvas ref={ref} className="wind-flow" aria-hidden="true" />;
 }

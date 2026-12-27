@@ -27,7 +27,18 @@ describe('getForecast', () => {
       rainRate: 0,
       snowing: false,
       cloudCover: 100,
+      sunrise: '2026-12-18T08:03',
+      sunset: '2026-12-18T16:04',
     });
+  });
+
+  test("gives today's sunrise and sunset at the Place", async () => {
+    serve(json(fakeForecastResponse({ currentTime: '2026-12-19T01:30' })));
+
+    const { current } = await getForecast(southampton);
+
+    expect(current.sunrise).toBe('2026-12-19T08:03');
+    expect(current.sunset).toBe('2026-12-19T16:04');
   });
 
   test('gives the Cloud Cover now', async () => {

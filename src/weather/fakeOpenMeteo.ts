@@ -51,6 +51,8 @@ export function fakeForecastResponse(o: FakeForecastOptions = {}) {
       time: Array.from({ length: days }, (_, d) => date(d)),
       wind_speed_10m_max: Array.from({ length: days }, (_, d) => 20 + d),
       wind_gusts_10m_max: Array.from({ length: days }, (_, d) => 30 + d),
+      sunrise: Array.from({ length: days }, (_, d) => `${date(d)}T08:03`),
+      sunset: Array.from({ length: days }, (_, d) => `${date(d)}T16:04`),
     },
   };
 }

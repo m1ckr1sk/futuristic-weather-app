@@ -39,6 +39,8 @@ interface RawForecast {
     time: string[];
     wind_speed_10m_max: number[];
     wind_gusts_10m_max: number[];
+    sunrise: string[];
+    sunset: string[];
   };
 }
 
@@ -60,7 +62,7 @@ export async function getForecast(place: Place): Promise<Forecast> {
     longitude: String(place.longitude),
     current: 'wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m,weather_code,precipitation,rain,showers,snowfall,cloud_cover',
     hourly: 'wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation,cloud_cover',
-    daily: 'wind_speed_10m_max,wind_gusts_10m_max',
+    daily: 'wind_speed_10m_max,wind_gusts_10m_max,sunrise,sunset',
     wind_speed_unit: 'mph',
     timezone: 'Europe/London',
     forecast_days: '7',
@@ -70,6 +72,7 @@ export async function getForecast(place: Place): Promise<Forecast> {
   const h = raw.hourly;
   const thisHour = `${c.time.slice(0, 13)}:00`;
   const first = Math.max(0, h.time.indexOf(thisHour));
+  const today = Math.max(0, raw.daily.time.indexOf(c.time.slice(0, 10)));
   return {
     current: {
       time: c.time,
@@ -82,6 +85,8 @@ export async function getForecast(place: Place): Promise<Forecast> {
       rainRate: Math.max(c.precipitation, c.rain + c.showers + c.snowfall * SNOW_CM_TO_WATER_MM) * PER_HOUR,
       snowing: c.snowfall > 0 && c.rain + c.showers === 0,
       cloudCover: c.cloud_cover,
+      sunrise: raw.daily.sunrise[today]!,
+      sunset: raw.daily.sunset[today]!,
     },
     hours: h.time.slice(first, first + HOURS_AHEAD).map((time, i) => ({
       time,

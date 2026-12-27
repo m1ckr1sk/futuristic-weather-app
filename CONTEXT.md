@@ -47,3 +47,7 @@ _Avoid_: Rain band (confusable with Wind Band)
 **Cloud Cover**:
 The share of the sky at a Place covered by cloud, as a percentage. The sky's description, such as overcast or partly cloudy, comes from the weather service, not from Cloud Cover.
 _Avoid_: Cloudiness, cloud amount
+
+**Daylight**:
+How light the sky is at a Place right now, from night to full day, set by the time against that day's sunrise and sunset. It rises through the twilight around sunrise and falls through the twilight around sunset.
+_Avoid_: Brightness, time of day (for the measure)

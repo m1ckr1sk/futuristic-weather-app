@@ -21,6 +21,9 @@ export interface CurrentConditions {
   snowing: boolean;
   /** Cloud Cover, 0–100 %. */
   cloudCover: number;
+  /** Today's sunrise and sunset at the Place. */
+  sunrise: string;
+  sunset: string;
 }
 
 export interface ForecastHour {

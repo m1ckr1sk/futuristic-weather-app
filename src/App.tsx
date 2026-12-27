@@ -6,6 +6,7 @@ import { UnitSwitch } from './components/UnitSwitch';
 import { WindFlow } from './components/WindFlow';
 import { WindGraph } from './components/WindGraph';
 import { WindNow } from './components/WindNow';
+import { daylight } from './sky/daylight';
 import { useStored } from './storage';
 import { SOUTHAMPTON, isPlace } from './weather/places';
 import { useForecast } from './weather/useForecast';
@@ -17,9 +18,14 @@ export default function App() {
   const { forecast, updatedAt, failed, retry } = useForecast(place);
   const current = forecast?.current;
   const band = windBand(current?.windSpeed ?? 0);
+  const day = current ? daylight(current.time, current) : 0;
+  // A day sky greys over as cloud thickens, mostly once it is near overcast.
+  const grey = current ? (Math.min(Math.max(current.cloudCover, 0), 100) / 100) ** 2 : 0;
 
   return (
-    <div className="app" style={{ '--band': band.color } as React.CSSProperties}>
+    <div className="app" style={{ '--band': band.color, '--day': day.toFixed(3), '--grey': grey.toFixed(3) } as React.CSSProperties}>
+      <div className="sky sky-day" aria-hidden="true" />
+      <div className="sky sky-glow" aria-hidden="true" />
       {current && (
         <WindFlow
           windDirection={current.windDirection}
@@ -28,6 +34,7 @@ export default function App() {
           rainRate={current.rainRate}
           snowing={current.snowing}
           cloudCover={current.cloudCover}
+          daylight={day}
         />
       )}
       <header className="top-bar">

@@ -11,6 +11,10 @@
   color-scheme: dark;
 }
 
+/* Daylight, 0 at night to 1 in full day; registered so changes fade rather than jump. */
+@property --day { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --grey { syntax: '<number>'; inherits: true; initial-value: 0; }
+
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); }
 body { color: var(--ink); font-family: 'Exo 2', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
@@ -22,8 +26,34 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .swatch { display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.4em; background: var(--band); }
 
 .app { position: relative; min-height: 100vh; display: flex; flex-direction: column; overflow: hidden; padding: 20px var(--pad) 24px; }
-.app > :not(.wind-flow) { position: relative; }
-.wind-flow { position: absolute; inset: 0; width: 100%; height: 100%; }
+.app {
+  transition: --day 3s ease, --grey 3s ease;
+  /* Things drawn straight on the sky are lightened by day so they keep their contrast. */
+  --band-sky: color-mix(in srgb, var(--band), white calc(var(--day) * 45%));
+  --sky-shadow: 0 1px 8px rgba(3, 12, 26, calc(var(--day) * 0.55));
+}
+.app > :not(.wind-flow, .sky) { position: relative; }
+.wind-flow, .sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sky { pointer-events: none; }
+.sky-day {
+  background: linear-gradient(
+    color-mix(in srgb, #1b5a97, #56606b calc(var(--grey) * 100%)) 0,
+    color-mix(in srgb, #3b7cb8, #6a737d calc(var(--grey) * 100%)) 75vh,
+    transparent 130vh
+  );
+  opacity: var(--day);
+}
+/* A warm horizon that peaks at sunrise and sunset and is gone by full day or night. */
+.sky-glow {
+  background: linear-gradient(transparent 15vh, rgba(214, 126, 84, 0.55) 72vh, transparent 125vh);
+  opacity: calc(var(--day) * (1 - var(--day)) * 4);
+}
+.top-bar, .hero {
+  --muted: color-mix(in srgb, #93a6b3, #dce6ec calc(var(--day) * 100%));
+  --soft: color-mix(in srgb, #b6c4cd, #eef4f7 calc(var(--day) * 100%));
+  text-shadow: var(--sky-shadow);
+}
+.hero .swatch { background: var(--band-sky); }
 
 /* Top bar */
 .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 20px; z-index: 2; }
@@ -37,7 +67,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .place-region, .place-empty { color: var(--muted); }
 .unit-switch { display: flex; border: 1px solid var(--line); background: var(--panel); }
 .unit-switch button { font-size: 14px; color: var(--muted); background: none; border: 0; padding: 9px 11px; min-width: 44px; }
-.unit-switch button[aria-pressed='true'] { color: var(--ink); box-shadow: inset 0 -2px var(--band); }
+.unit-switch button[aria-pressed='true'] { color: var(--ink); box-shadow: inset 0 -2px var(--band-sky); }
 
 /* Hero */
 main { display: flex; flex-direction: column; flex: 1; }
@@ -56,13 +86,13 @@ main { display: flex; flex-direction: column; flex: 1; }
 .wind-speed { font-size: clamp(140px, 24vw, 300px); font-weight: 200; line-height: 0.9; letter-spacing: -0.04em; margin-left: -0.04em; }
 .wind-unit { font-size: 0.14em; font-weight: 400; letter-spacing: 0; margin-left: 0.2em; }
 .wind-summary { font-size: clamp(20px, 2.6vw, 32px); margin-top: 14px; }
-.wind-summary .arrow { width: 0.85em; height: 0.85em; vertical-align: -0.08em; fill: var(--band); margin-right: 0.2em; }
+.wind-summary .arrow { width: 0.85em; height: 0.85em; vertical-align: -0.08em; fill: var(--band-sky); margin-right: 0.2em; }
 
 .uk-map { grid-area: map; align-self: center; width: clamp(150px, 19vw, 250px); overflow: visible; }
-.uk-land { fill: rgba(160, 195, 215, 0.08); stroke: color-mix(in srgb, var(--band) 70%, white); stroke-width: 0.9; stroke-linejoin: round; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--band) 60%, transparent)); }
+.uk-land { fill: rgba(160, 195, 215, 0.08); stroke: color-mix(in srgb, var(--band-sky) 70%, white); stroke-width: 0.9; stroke-linejoin: round; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--band) 60%, transparent)); }
 .pin-dot { fill: var(--ink); }
-.pin-ring { fill: none; stroke: var(--band); stroke-width: 2; }
-.pin-pulse { fill: var(--band); transform-origin: center; transform-box: fill-box; animation: pulse 2.4s ease-out infinite; }
+.pin-ring { fill: none; stroke: var(--band-sky); stroke-width: 2; }
+.pin-pulse { fill: var(--band-sky); transform-origin: center; transform-box: fill-box; animation: pulse 2.4s ease-out infinite; }
 @keyframes pulse { from { opacity: 0.7; transform: scale(1); } to { opacity: 0; transform: scale(3.4); } }
 @media (prefers-reduced-motion: reduce) { .pin-pulse { animation: none; opacity: 0.25; transform: scale(1.8); } }
 

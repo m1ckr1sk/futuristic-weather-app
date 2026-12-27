@@ -1,0 +1,11 @@
+node_modules
+dist
+build
+.git
+.github
+.vs
+.vscode
+infra
+*.log
+Dockerfile
+.dockerignore

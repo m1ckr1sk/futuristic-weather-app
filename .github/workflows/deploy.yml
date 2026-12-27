@@ -1,0 +1,88 @@
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: futuristic-weather-dev
+  cancel-in-progress: false
+
+env:
+  APP: futuristic-weather
+  RESOURCE_GROUP: rg-futuristic-weather-dev
+  LOCATION: uksouth
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test -- --run
+      - run: npm run build
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: development
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Read the shared infrastructure
+        run: |
+          outputs=$(az deployment group show --resource-group rg-shared-dev --name "app-$APP" --query properties.outputs --output json)
+          {
+            echo "REGISTRY=$(jq -r .containerRegistryName.value <<<"$outputs")"
+            echo "REGISTRY_SERVER=$(jq -r .containerRegistryServer.value <<<"$outputs")"
+            echo "ENVIRONMENT_ID=$(jq -r .containerAppsEnvironmentId.value <<<"$outputs")"
+            echo "IDENTITY_ID=$(jq -r .identityId.value <<<"$outputs")"
+          } >> "$GITHUB_ENV"
+
+      - name: Build and push the image
+        run: |
+          az acr build --registry "$REGISTRY" \
+            --image "$APP:${{ github.sha }}" --image "$APP:latest" \
+            --no-logs --output none .
+          echo "IMAGE=$REGISTRY_SERVER/$APP:${{ github.sha }}" >> "$GITHUB_ENV"
+
+      - name: Deploy the container app
+        run: |
+          az group create --name "$RESOURCE_GROUP" --location "$LOCATION" \
+            --tags application="$APP" environment=dev managedBy=github-actions --output none
+          url=$(az deployment group create --resource-group "$RESOURCE_GROUP" --name "$APP" \
+            --template-file infra/main.bicep \
+            --parameters containerAppsEnvironmentId="$ENVIRONMENT_ID" containerRegistryServer="$REGISTRY_SERVER" \
+              identityId="$IDENTITY_ID" image="$IMAGE" \
+            --query properties.outputs.url.value --output tsv)
+          echo "URL=$url" >> "$GITHUB_ENV"
+
+      - name: Check it is up
+        run: |
+          # The app scales to zero, so the first request can take a while.
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --max-time 30 "$URL/healthz" > /dev/null &&
+               curl --fail --silent --max-time 30 "$URL/" | grep -q '<title>Futuristic Weather</title>'; then
+              echo "### Deployed to $URL" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "$URL did not respond" >&2
+          exit 1

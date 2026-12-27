@@ -16,3 +16,16 @@ npm run build      # type-check and build the static site into dist/
 ```
 
 No API key is needed. Weather and place search come from [Open-Meteo](https://open-meteo.com/) (free for non-commercial use, data under CC BY 4.0). The UK outline is generated from [Natural Earth](https://www.naturalearthdata.com/) by `scripts/uk-outline.mjs`.
+
+## Deploying
+
+Pushing to `master` runs the **Deploy** workflow. It tests and builds the app, builds the image in the shared Azure Container Registry, and deploys it as the container app `futuristic-weather-dev` in `rg-futuristic-weather-dev`, on the shared Container Apps environment. The address is in the workflow run's summary.
+
+The environment, registry and the identity that pulls the image come from the [shared-infrastructure](https://github.com/m1ckr1sk/shared-infrastructure) repository, where this app is listed in `apps.json` as `futuristic-weather`. The container app scales to zero when nobody is using it, so the first visit after a quiet spell takes a few seconds.
+
+To try the production image locally:
+
+```sh
+docker build -t futuristic-weather .
+docker run --rm -p 8080:8080 futuristic-weather   # http://localhost:8080
+```

@@ -5,7 +5,7 @@ A personal, wind-focused weather app. It shows what the wind is doing at a chose
 ## Language
 
 **Place**:
-Somewhere whose weather can be looked up, identified by its coordinates. A name alone does not identify a Place, because many share one.
+Somewhere in the United Kingdom whose weather can be looked up, identified by its coordinates. A name alone does not identify a Place, because many share one.
 _Avoid_: Location, city
 
 **Current Conditions**:

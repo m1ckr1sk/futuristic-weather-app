@@ -1,0 +1,125 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import App from './App';
+import { fakeNetwork } from './test/fakeNetwork';
+
+const windNow = () => screen.findByRole('region', { name: 'Wind now' });
+
+test('opens on Southampton showing the wind right now', async () => {
+  const net = fakeNetwork().forecast({ windSpeed: 18 });
+
+  render(<App />);
+
+  const now = await windNow();
+  expect(screen.getByRole('heading', { name: /Southampton/ })).toBeInTheDocument();
+  expect(within(now).getByText('18')).toBeInTheDocument();
+  expect(now).toHaveTextContent(/Breezy, gusting 27, from SW/);
+  expect(net.forecastRequests()[0]?.searchParams.get('latitude')).toBe('50.904');
+});
+
+test('switching wind units changes the numbers and is remembered', async () => {
+  fakeNetwork().forecast({ windSpeed: 18 });
+  const { unmount } = render(<App />);
+  await windNow();
+
+  await userEvent.click(screen.getByRole('button', { name: 'km/h' }));
+
+  expect(within(await windNow()).getByText('29')).toBeInTheDocument();
+  expect(await windNow()).toHaveTextContent(/gusting 43/);
+
+  unmount();
+  render(<App />);
+  expect(within(await windNow()).getByText('29')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'km/h' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+const NEWPORTS = [
+  { name: 'Newport', latitude: 51.58774, longitude: -2.99835, country_code: 'GB', admin1: 'Wales', admin2: 'City of Newport' },
+  { name: 'Newport', latitude: 50.70096, longitude: -1.29214, country_code: 'GB', admin1: 'England', admin2: 'Isle of Wight' },
+];
+
+test('choosing a searched Place shows its wind, and it is remembered', async () => {
+  const net = fakeNetwork().forecast({ windSpeed: 18 }).search(NEWPORTS);
+  const { unmount } = render(<App />);
+  await windNow();
+
+  await userEvent.type(screen.getByRole('combobox', { name: 'Search for a place' }), 'Newport');
+  await userEvent.click(await screen.findByRole('option', { name: 'Newport, Isle of Wight, England' }));
+
+  expect(await screen.findByRole('heading', { name: /Newport/ })).toBeInTheDocument();
+  expect(net.forecastRequests().at(-1)?.searchParams.get('latitude')).toBe('50.70096');
+
+  unmount();
+  render(<App />);
+  expect(screen.getByRole('heading', { name: /Newport/ })).toBeInTheDocument();
+  expect(screen.getByText('Isle of Wight, England')).toBeInTheDocument();
+});
+
+test('the keyboard can choose a searched Place', async () => {
+  fakeNetwork().forecast().search(NEWPORTS);
+  render(<App />);
+
+  await userEvent.type(screen.getByRole('combobox', { name: 'Search for a place' }), 'Newport');
+  await screen.findByRole('option', { name: 'Newport, Isle of Wight, England' });
+  await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+
+  expect(await screen.findByText('Isle of Wight, England')).toBeInTheDocument();
+});
+
+describe('keeping the forecast fresh', () => {
+  const setVisibility = (state: DocumentVisibilityState) => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state });
+    document.dispatchEvent(new Event('visibilitychange'));
+  };
+
+  beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
+  afterEach(() => {
+    vi.useRealTimers();
+    setVisibility('visible');
+  });
+
+  test('refreshes every 15 minutes while the page is visible', async () => {
+    fakeNetwork().forecast({ windSpeed: 18 }).forecast({ windSpeed: 30 });
+    render(<App />);
+    expect(within(await windNow()).getByText('18')).toBeInTheDocument();
+
+    await vi.advanceTimersByTimeAsync(15 * 60_000);
+
+    expect(within(await windNow()).getByText('30')).toBeInTheDocument();
+  });
+
+  test('does not refresh while hidden, and catches up on return', async () => {
+    const net = fakeNetwork().forecast({ windSpeed: 18 }).forecast({ windSpeed: 30 });
+    render(<App />);
+    await windNow();
+
+    setVisibility('hidden');
+    await vi.advanceTimersByTimeAsync(60 * 60_000);
+    expect(net.forecastRequests()).toHaveLength(1);
+
+    setVisibility('visible');
+    expect(within(await windNow()).getByText('30')).toBeInTheDocument();
+  });
+
+  test('a failed refresh keeps the last numbers and says how old they are', async () => {
+    fakeNetwork().forecast({ windSpeed: 18 }).forecastFails();
+    render(<App />);
+    expect(await screen.findByText('Updated just now')).toBeInTheDocument();
+
+    await vi.advanceTimersByTimeAsync(15 * 60_000);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t refresh. Showing the forecast from 15 min ago.');
+    expect(within(await windNow()).getByText('18')).toBeInTheDocument();
+  });
+});
+
+test('when the first load fails, Retry tries again', async () => {
+  fakeNetwork().forecastFails().forecast({ windSpeed: 18 });
+  render(<App />);
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t load the forecast for Southampton.');
+  await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+  expect(within(await windNow()).getByText('18')).toBeInTheDocument();
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});

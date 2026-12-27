@@ -19,6 +19,8 @@ export interface CurrentConditions {
   rainRate: number;
   /** True when what is falling is snow rather than rain. */
   snowing: boolean;
+  /** Cloud Cover, 0–100 %. */
+  cloudCover: number;
 }
 
 export interface ForecastHour {
@@ -28,6 +30,8 @@ export interface ForecastHour {
   windDirection: number;
   /** mm/h of water falling during the hour. */
   rainRate: number;
+  /** Cloud Cover, 0–100 %. */
+  cloudCover: number;
 }
 
 export interface DailyPeak {

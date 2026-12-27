@@ -10,6 +10,10 @@ export interface FakeForecastOptions {
   fallen?: { precipitation?: number; rain?: number; showers?: number; snowfall?: number };
   /** mm in each hour of the forecast. */
   hourlyRain?: (i: number) => number;
+  /** Cloud Cover now, in %. */
+  cloudCover?: number;
+  /** Cloud Cover in each hour of the forecast, in %. */
+  hourlyCloud?: (i: number) => number;
 }
 
 export function fakeForecastResponse(o: FakeForecastOptions = {}) {
@@ -33,6 +37,7 @@ export function fakeForecastResponse(o: FakeForecastOptions = {}) {
       rain: o.fallen?.rain ?? 0,
       showers: o.fallen?.showers ?? 0,
       snowfall: o.fallen?.snowfall ?? 0,
+      cloud_cover: o.cloudCover ?? 100,
     },
     hourly: {
       time: hourly.map(i => `${date(Math.floor(i / 24))}T${pad(i % 24)}:00`),
@@ -40,6 +45,7 @@ export function fakeForecastResponse(o: FakeForecastOptions = {}) {
       wind_gusts_10m: hourly.map(i => hourSpeed(i) * 1.5),
       wind_direction_10m: hourly.map(() => 228),
       precipitation: hourly.map(o.hourlyRain ?? (() => 0)),
+      cloud_cover: hourly.map(o.hourlyCloud ?? (() => 100)),
     },
     daily: {
       time: Array.from({ length: days }, (_, d) => date(d)),

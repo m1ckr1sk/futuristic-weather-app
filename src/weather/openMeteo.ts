@@ -25,6 +25,7 @@ interface RawForecast {
     rain: number;
     showers: number;
     snowfall: number;
+    cloud_cover: number;
   };
   hourly: {
     time: string[];
@@ -32,6 +33,7 @@ interface RawForecast {
     wind_gusts_10m: number[];
     wind_direction_10m: number[];
     precipitation: number[];
+    cloud_cover: number[];
   };
   daily: {
     time: string[];
@@ -56,8 +58,8 @@ export async function getForecast(place: Place): Promise<Forecast> {
   const params = new URLSearchParams({
     latitude: String(place.latitude),
     longitude: String(place.longitude),
-    current: 'wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m,weather_code,precipitation,rain,showers,snowfall',
-    hourly: 'wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation',
+    current: 'wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m,weather_code,precipitation,rain,showers,snowfall,cloud_cover',
+    hourly: 'wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation,cloud_cover',
     daily: 'wind_speed_10m_max,wind_gusts_10m_max',
     wind_speed_unit: 'mph',
     timezone: 'Europe/London',
@@ -79,6 +81,7 @@ export async function getForecast(place: Place): Promise<Forecast> {
       // The fields can disagree (a total of 0 beside 0.03 mm of showers), so take the largest.
       rainRate: Math.max(c.precipitation, c.rain + c.showers + c.snowfall * SNOW_CM_TO_WATER_MM) * PER_HOUR,
       snowing: c.snowfall > 0 && c.rain + c.showers === 0,
+      cloudCover: c.cloud_cover,
     },
     hours: h.time.slice(first, first + HOURS_AHEAD).map((time, i) => ({
       time,
@@ -86,6 +89,7 @@ export async function getForecast(place: Place): Promise<Forecast> {
       gust: h.wind_gusts_10m[first + i]!,
       windDirection: h.wind_direction_10m[first + i]!,
       rainRate: h.precipitation[first + i]!, // an hour's amount is its rate per hour
+      cloudCover: h.cloud_cover[first + i]!,
     })),
     days: raw.daily.time.map((date, i) => ({
       date,

@@ -146,3 +146,11 @@ describe('rain in the summary', () => {
     expect(await windNow()).not.toHaveTextContent(/rain|snow|mm\/h/);
   });
 });
+
+test('the conditions line gives the Cloud Cover', async () => {
+  fakeNetwork().forecast({ cloudCover: 100 });
+  render(<App />);
+  await windNow();
+
+  expect(screen.getByText(/Overcast, 100% cloud, 9°C/)).toBeInTheDocument();
+});

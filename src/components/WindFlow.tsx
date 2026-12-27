@@ -7,17 +7,36 @@ interface WindFlowProps {
   /** mm/h; 0 draws no rain or snow. */
   rainRate: number;
   snowing: boolean;
+  /** Cloud Cover, 0–100 %; 0 draws a clear sky. */
+  cloudCover: number;
 }
 
 const RAIN_COLOR = 'rgb(205, 228, 255)';
+const CLOUD_COLOR = '214, 222, 232';
+
+/** One soft round puff, drawn once and stamped many times. */
+function makePuff(): HTMLCanvasElement | null {
+  const puff = document.createElement('canvas');
+  puff.width = puff.height = 128;
+  const g = puff.getContext('2d');
+  if (!g) return null;
+  const shade = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  shade.addColorStop(0, `rgba(${CLOUD_COLOR}, 1)`);
+  shade.addColorStop(0.45, `rgba(${CLOUD_COLOR}, 0.55)`);
+  shade.addColorStop(1, `rgba(${CLOUD_COLOR}, 0)`);
+  g.fillStyle = shade;
+  g.fillRect(0, 0, 128, 128);
+  return puff;
+}
 
 /**
- * The whole-screen scene. Streaks drift the way the wind is going, faster and longer
+ * The whole-screen scene. Soft clouds, more and thicker as Cloud Cover rises, drift
+ * slowly with the wind behind everything else. Streaks drift the way the wind is going, faster and longer
  * as it strengthens. Rain falls through them, denser and faster as Rain Rate rises,
  * and is blown sideways by the wind; snow drifts down slowly. Decorative: hidden from
  * assistive technology, and drawn once without motion when the user prefers reduced motion.
  */
-export function WindFlow({ windDirection, windSpeed, color, rainRate, snowing }: WindFlowProps) {
+export function WindFlow({ windDirection, windSpeed, color, rainRate, snowing, cloudCover }: WindFlowProps) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -40,11 +59,30 @@ export function WindFlow({ windDirection, windSpeed, color, rainRate, snowing }:
     const dropLength = 8 + Math.sqrt(rate) * 5;
     const density = rate > 0 ? Math.min(2.6, 0.18 + Math.sqrt(rate / 2.5) * 0.7) : 0;
 
+    // Cloud, seen from above like the streaks, higher up so it drifts more slowly.
+    const cover = Math.min(Math.max(cloudCover, 0), 100) / 100;
+    const cloudPx = windPx * 0.3;
+    const puffAlpha = 0.08 + cover * 0.05;
+    const puff = cover > 0 ? makePuff() : null;
+    // Under a full sky the streaks lose a little of their brightness.
+    const streakAlpha = 0.5 * (1 - cover * 0.2);
+
     let w = 0;
     let h = 0;
     let frame = 0;
     let streaks: { x: number; y: number; depth: number; phase: number }[] = [];
     let drops: { x: number; y: number; depth: number; phase: number }[] = [];
+    let clouds: { x: number; y: number; reach: number; puffs: { dx: number; dy: number; r: number }[] }[] = [];
+    const gather = (count: number) =>
+      Array.from({ length: Math.round(count) }, () => {
+        const size = 90 + Math.random() * 110 * (0.6 + cover);
+        const puffs = Array.from({ length: 4 + Math.floor(Math.random() * 4) }, () => ({
+          dx: (Math.random() - 0.5) * size * 2.6,
+          dy: (Math.random() - 0.5) * size * 0.7,
+          r: size * (0.55 + Math.random() * 0.6),
+        }));
+        return { x: Math.random() * w, y: Math.random() * h, reach: size * 3, puffs };
+      });
     const scatter = (count: number) =>
       Array.from({ length: Math.round(count) }, () => ({
         x: Math.random() * w,
@@ -58,6 +96,8 @@ export function WindFlow({ windDirection, windSpeed, color, rainRate, snowing }:
       h = canvas.height = canvas.clientHeight;
       streaks = scatter((w * h) / 6500);
       drops = scatter(((w * h) / 4000) * density);
+      // A few small clouds in a mostly clear sky; enough to close up when overcast.
+      clouds = puff ? gather(Math.max(2, ((w * h) / 60000) * cover)) : [];
     };
 
     const wrap = (p: { x: number; y: number }, margin: number) => {
@@ -70,6 +110,19 @@ export function WindFlow({ windDirection, windSpeed, color, rainRate, snowing }:
     const draw = () => {
       g.clearRect(0, 0, w, h);
 
+      if (puff) {
+        g.globalAlpha = puffAlpha;
+        for (const c of clouds) {
+          if (!still) {
+            c.x += vx * cloudPx;
+            c.y += vy * cloudPx;
+            wrap(c, c.reach);
+          }
+          // Puffs are wider than they are tall, so clouds read as banks rather than balls.
+          for (const p of c.puffs) g.drawImage(puff, c.x + p.dx - p.r * 1.5, c.y + p.dy - p.r * 0.75, p.r * 3, p.r * 1.5);
+        }
+      }
+
       g.strokeStyle = color;
       for (const s of streaks) {
         const len = streakLength * s.depth;
@@ -80,7 +133,7 @@ export function WindFlow({ windDirection, windSpeed, color, rainRate, snowing }:
           s.y += (vy + vx * sway) * windPx * s.depth;
           wrap(s, len);
         }
-        g.globalAlpha = s.depth * 0.5;
+        g.globalAlpha = s.depth * streakAlpha;
         g.lineWidth = s.depth * 1.6;
         g.beginPath();
         g.moveTo(s.x, s.y);
@@ -129,7 +182,7 @@ export function WindFlow({ windDirection, windSpeed, color, rainRate, snowing }:
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', onResize);
     };
-  }, [windDirection, windSpeed, color, rainRate, snowing]);
+  }, [windDirection, windSpeed, color, rainRate, snowing, cloudCover]);
 
   return <canvas ref={ref} className="wind-flow" aria-hidden="true" />;
 }

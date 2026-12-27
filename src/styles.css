@@ -74,6 +74,8 @@ main { display: flex; flex-direction: column; flex: 1; }
 .legend .key-gust { border-top: 8px solid rgba(196, 210, 218, 0.4); vertical-align: -0.02em; }
 .legend .key-rain { width: 6px; border-top: 10px solid #cde4ff; vertical-align: -0.1em; }
 .rain-bar { fill: #cde4ff; opacity: 0.75; }
+.cloud-cell { fill: #d6dee8; }
+.legend .key-cloud { width: 14px; border-top: 6px solid rgba(214, 222, 232, 0.5); vertical-align: 0.05em; }
 .rain-base { stroke: var(--line); }
 .rain-summary { color: #cde4ff; }
 .plot { position: relative; touch-action: pan-y; }

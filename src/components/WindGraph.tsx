@@ -3,10 +3,12 @@ import { compassPoint, convertWind, formatWind, windBand, type WindUnit } from '
 import type { ForecastHour } from '../weather/types';
 import { dayName, hourLabel } from './time';
 
-const HEIGHT = 252;
-const M = { top: 26, bottom: 78 };
-/** The rain row sits under the direction arrows; its bars fill it at this rate or above. */
-const RAIN_ROW = { gap: 24, height: 24, fullMmPerHour: 4 };
+const HEIGHT = 266;
+const M = { top: 26, bottom: 92 };
+/** A thin strip under the direction arrows, denser as Cloud Cover rises. */
+const CLOUD_ROW = { gap: 24, height: 10 };
+/** The rain row sits under the cloud strip; its bars fill it at this rate or above. */
+const RAIN_ROW = { gap: 39, height: 24, fullMmPerHour: 4 };
 
 function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -69,6 +71,7 @@ export function WindGraph({ hours, unit }: { hours: ForecastHour[]; unit: WindUn
       <figcaption className="legend">
         <span><i className="key-speed" />Wind Speed</span>
         <span><i className="key-gust" />Gust</span>
+        <span><i className="key-cloud" />Cloud</span>
         <span><i className="key-rain" />Rain</span>
         <span className="muted">{unit}, next {hours.length} hours</span>
       </figcaption>
@@ -106,6 +109,17 @@ export function WindGraph({ hours, unit }: { hours: ForecastHour[]; unit: WindUn
                 />
               ) : null,
             )}
+            {hours.map((h, i) => (
+              <rect
+                key={h.time}
+                className="cloud-cell"
+                x={slot * i}
+                width={slot + 0.5}
+                y={base + CLOUD_ROW.gap}
+                height={CLOUD_ROW.height}
+                fillOpacity={0.05 + (Math.min(Math.max(h.cloudCover, 0), 100) / 100) * 0.75}
+              />
+            ))}
             <line className="rain-base" x1="0" x2={width} y1={rainTop + RAIN_ROW.height} y2={rainTop + RAIN_ROW.height} />
             {dry ? (
               <text className="tick" x={width / 2} y={rainTop + RAIN_ROW.height - 7} textAnchor="middle">No rain expected</text>
@@ -148,6 +162,7 @@ export function WindGraph({ hours, unit }: { hours: ForecastHour[]; unit: WindUn
             <b>{dayName(hovered.time)} {hourLabel(hovered.time)}</b>
             <span>Wind Speed <b>{formatWind(hovered.windSpeed, unit)} {unit}</b></span>
             <span>Gust <b>{formatWind(hovered.gust, unit)} {unit}</b></span>
+            <span>Cloud <b>{Math.round(hovered.cloudCover)}%</b></span>
             {hovered.rainRate > 0 && <span>Rain <b>{hovered.rainRate.toFixed(1)} mm/h</b></span>}
             <span>from {compassPoint(hovered.windDirection)}, {windBand(hovered.windSpeed).name}</span>
           </div>

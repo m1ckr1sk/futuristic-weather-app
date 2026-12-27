@@ -27,6 +27,7 @@ export default function App() {
           color={band.color}
           rainRate={current.rainRate}
           snowing={current.snowing}
+          cloudCover={current.cloudCover}
         />
       )}
       <header className="top-bar">
@@ -44,7 +45,8 @@ export default function App() {
           {forecast && updatedAt !== null ? (
             <>
               <p className="conditions">
-                {forecast.current.condition}, {Math.round(forecast.current.temperature)}°C
+                {forecast.current.condition}, {Math.round(forecast.current.cloudCover)}% cloud,{' '}
+                {Math.round(forecast.current.temperature)}°C
                 <span aria-hidden="true"> · </span>
                 <Freshness updatedAt={updatedAt} failed={failed} onRetry={retry} />
               </p>

@@ -43,3 +43,7 @@ _Avoid_: Precipitation, rainfall (for a rate)
 **Rain Intensity**:
 One of three named strengths, set by Rain Rate: light (under 2.5 mm/h), moderate (2.5 to 10 mm/h) and heavy (over 10 mm/h). No Rain Intensity applies when nothing is falling.
 _Avoid_: Rain band (confusable with Wind Band)
+
+**Cloud Cover**:
+The share of the sky at a Place covered by cloud, as a percentage. The sky's description, such as overcast or partly cloudy, comes from the weather service, not from Cloud Cover.
+_Avoid_: Cloudiness, cloud amount

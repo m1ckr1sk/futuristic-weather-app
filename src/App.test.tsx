@@ -154,3 +154,14 @@ test('the conditions line gives the Cloud Cover', async () => {
 
   expect(screen.getByText(/Overcast, 100% cloud, 9°C/)).toBeInTheDocument();
 });
+
+test('the raver dresses for the temperature', async () => {
+  fakeNetwork().forecast({ temperature: 24 });
+  const { unmount } = render(<App />);
+  expect(await screen.findByRole('img', { name: /shorts/ })).toBeInTheDocument();
+  unmount();
+
+  fakeNetwork().forecast({ temperature: -2 });
+  render(<App />);
+  expect(await screen.findByRole('img', { name: /coat, scarf, earmuffs and mittens/ })).toBeInTheDocument();
+});

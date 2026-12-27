@@ -10,6 +10,8 @@ export interface FakeForecastOptions {
   fallen?: { precipitation?: number; rain?: number; showers?: number; snowfall?: number };
   /** mm in each hour of the forecast. */
   hourlyRain?: (i: number) => number;
+  /** °C now. */
+  temperature?: number;
   /** Cloud Cover now, in %. */
   cloudCover?: number;
   /** Cloud Cover in each hour of the forecast, in %. */
@@ -31,7 +33,7 @@ export function fakeForecastResponse(o: FakeForecastOptions = {}) {
       wind_speed_10m: speed,
       wind_gusts_10m: speed * 1.5,
       wind_direction_10m: 228,
-      temperature_2m: 9.3,
+      temperature_2m: o.temperature ?? 9.3,
       weather_code: 3,
       precipitation: o.fallen?.precipitation ?? 0,
       rain: o.fallen?.rain ?? 0,

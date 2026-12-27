@@ -24,7 +24,33 @@ describe('getForecast', () => {
       windDirection: 228,
       temperature: 9.3,
       condition: 'Overcast',
+      rainRate: 0,
+      snowing: false,
     });
+  });
+
+  test('gives the Rain Rate now in mm/h, from the last 15 minutes', async () => {
+    serve(json(fakeForecastResponse({ fallen: { precipitation: 1.1, rain: 1.1 } })));
+
+    const { current } = await getForecast(southampton);
+
+    expect(current.rainRate).toBeCloseTo(4.4);
+    expect(current.snowing).toBe(false);
+  });
+
+  test('does not miss showers the total leaves out', async () => {
+    serve(json(fakeForecastResponse({ fallen: { precipitation: 0, showers: 0.03 } })));
+
+    expect((await getForecast(southampton)).current.rainRate).toBeCloseTo(0.12);
+  });
+
+  test('knows when what is falling is snow', async () => {
+    serve(json(fakeForecastResponse({ fallen: { precipitation: 0.35, snowfall: 0.5 } })));
+
+    const { current } = await getForecast(southampton);
+
+    expect(current.snowing).toBe(true);
+    expect(current.rainRate).toBeCloseTo(1.4);
   });
 
   test('gives 48 Forecast Hours starting from the current hour', async () => {
@@ -33,8 +59,16 @@ describe('getForecast', () => {
     const { hours } = await getForecast(southampton);
 
     expect(hours).toHaveLength(48);
-    expect(hours[0]).toEqual({ time: '2026-12-18T17:00', windSpeed: 17, gust: 25.5, windDirection: 228 });
+    expect(hours[0]).toEqual({ time: '2026-12-18T17:00', windSpeed: 17, gust: 25.5, windDirection: 228, rainRate: 0 });
     expect(hours[47]?.time).toBe('2026-12-20T16:00');
+  });
+
+  test('gives each Forecast Hour its Rain Rate', async () => {
+    serve(json(fakeForecastResponse({ currentTime: '2026-12-18T17:15', hourlyRain: i => (i === 18 ? 3.2 : 0) })));
+
+    const { hours } = await getForecast(southampton);
+
+    expect(hours.map(h => h.rainRate).slice(0, 3)).toEqual([0, 3.2, 0]);
   });
 
   test('gives a Daily Peak for each of the next seven days, starting today', async () => {

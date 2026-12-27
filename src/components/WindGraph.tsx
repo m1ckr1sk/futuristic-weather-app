@@ -3,8 +3,10 @@ import { compassPoint, convertWind, formatWind, windBand, type WindUnit } from '
 import type { ForecastHour } from '../weather/types';
 import { dayName, hourLabel } from './time';
 
-const HEIGHT = 220;
-const M = { top: 26, bottom: 46 };
+const HEIGHT = 252;
+const M = { top: 26, bottom: 78 };
+/** The rain row sits under the direction arrows; its bars fill it at this rate or above. */
+const RAIN_ROW = { gap: 24, height: 24, fullMmPerHour: 4 };
 
 function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -42,6 +44,9 @@ export function WindGraph({ hours, unit }: { hours: ForecastHour[]; unit: WindUn
   const last = hours.length - 1;
   const labelEvery = slot * 3 >= 52 ? 3 : slot * 6 >= 52 ? 6 : 12;
   const hovered = hover === null ? null : hours[hover];
+  const rainTop = base + RAIN_ROW.gap;
+  const rainMax = Math.max(RAIN_ROW.fullMmPerHour, ...hours.map(h => h.rainRate));
+  const dry = hours.every(h => h.rainRate <= 0);
 
   // Hard colour stops wherever the Wind Band changes between hours.
   const stops = hours.flatMap((h, i) => {
@@ -64,6 +69,7 @@ export function WindGraph({ hours, unit }: { hours: ForecastHour[]; unit: WindUn
       <figcaption className="legend">
         <span><i className="key-speed" />Wind Speed</span>
         <span><i className="key-gust" />Gust</span>
+        <span><i className="key-rain" />Rain</span>
         <span className="muted">{unit}, next {hours.length} hours</span>
       </figcaption>
       <div className="plot" ref={ref} onPointerMove={pick} onPointerDown={pick} onPointerLeave={() => setHover(null)}>
@@ -100,6 +106,27 @@ export function WindGraph({ hours, unit }: { hours: ForecastHour[]; unit: WindUn
                 />
               ) : null,
             )}
+            <line className="rain-base" x1="0" x2={width} y1={rainTop + RAIN_ROW.height} y2={rainTop + RAIN_ROW.height} />
+            {dry ? (
+              <text className="tick" x={width / 2} y={rainTop + RAIN_ROW.height - 7} textAnchor="middle">No rain expected</text>
+            ) : (
+              hours.map((h, i) => {
+                if (h.rainRate <= 0) return null;
+                const barH = Math.max(2, (Math.sqrt(h.rainRate) / Math.sqrt(rainMax)) * RAIN_ROW.height);
+                const barW = Math.max(slot - 2, 1.5);
+                return (
+                  <rect
+                    key={h.time}
+                    className="rain-bar"
+                    x={x(i) - barW / 2}
+                    width={barW}
+                    y={rainTop + RAIN_ROW.height - barH}
+                    height={barH}
+                    rx={Math.min(1.5, barW / 2)}
+                  />
+                );
+              })
+            )}
             {hours.map((h, i) =>
               i % labelEvery === 0 ? (
                 <text key={h.time} className="tick" x={i ? x(i) : 4} y={HEIGHT - 8} textAnchor={i ? 'middle' : 'start'}>
@@ -121,6 +148,7 @@ export function WindGraph({ hours, unit }: { hours: ForecastHour[]; unit: WindUn
             <b>{dayName(hovered.time)} {hourLabel(hovered.time)}</b>
             <span>Wind Speed <b>{formatWind(hovered.windSpeed, unit)} {unit}</b></span>
             <span>Gust <b>{formatWind(hovered.gust, unit)} {unit}</b></span>
+            {hovered.rainRate > 0 && <span>Rain <b>{hovered.rainRate.toFixed(1)} mm/h</b></span>}
             <span>from {compassPoint(hovered.windDirection)}, {windBand(hovered.windSpeed).name}</span>
           </div>
         )}

@@ -123,3 +123,26 @@ test('when the first load fails, Retry tries again', async () => {
   expect(within(await windNow()).getByText('18')).toBeInTheDocument();
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
+
+describe('rain in the summary', () => {
+  test('names the Rain Intensity and Rain Rate when it is raining', async () => {
+    fakeNetwork().forecast({ windSpeed: 18, fallen: { precipitation: 1.1, rain: 1.1 } });
+    render(<App />);
+
+    expect(await windNow()).toHaveTextContent(/Breezy, gusting 27, from SW · Moderate rain, 4\.4 mm\/h/);
+  });
+
+  test('says snow when snow is falling', async () => {
+    fakeNetwork().forecast({ fallen: { precipitation: 0.1, snowfall: 0.2 } });
+    render(<App />);
+
+    expect(await windNow()).toHaveTextContent(/· Light snow, 0\.6 mm\/h/);
+  });
+
+  test('adds nothing when it is dry', async () => {
+    fakeNetwork().forecast({ windSpeed: 18 });
+    render(<App />);
+
+    expect(await windNow()).not.toHaveTextContent(/rain|snow|mm\/h/);
+  });
+});

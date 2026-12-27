@@ -6,6 +6,10 @@ export interface FakeForecastOptions {
   windSpeed?: number; // mph, used for current and every hour unless hourlySpeed is given
   hourlySpeed?: (i: number) => number;
   days?: number;
+  /** Amounts over the last 15 minutes, as Open-Meteo reports them (mm; snowfall in cm). */
+  fallen?: { precipitation?: number; rain?: number; showers?: number; snowfall?: number };
+  /** mm in each hour of the forecast. */
+  hourlyRain?: (i: number) => number;
 }
 
 export function fakeForecastResponse(o: FakeForecastOptions = {}) {
@@ -25,12 +29,17 @@ export function fakeForecastResponse(o: FakeForecastOptions = {}) {
       wind_direction_10m: 228,
       temperature_2m: 9.3,
       weather_code: 3,
+      precipitation: o.fallen?.precipitation ?? 0,
+      rain: o.fallen?.rain ?? 0,
+      showers: o.fallen?.showers ?? 0,
+      snowfall: o.fallen?.snowfall ?? 0,
     },
     hourly: {
       time: hourly.map(i => `${date(Math.floor(i / 24))}T${pad(i % 24)}:00`),
       wind_speed_10m: hourly.map(hourSpeed),
       wind_gusts_10m: hourly.map(i => hourSpeed(i) * 1.5),
       wind_direction_10m: hourly.map(() => 228),
+      precipitation: hourly.map(o.hourlyRain ?? (() => 0)),
     },
     daily: {
       time: Array.from({ length: days }, (_, d) => date(d)),

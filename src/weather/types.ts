@@ -15,6 +15,10 @@ export interface CurrentConditions {
   windDirection: number;
   temperature: number;
   condition: string;
+  /** mm/h of water, rain and snow together. 0 when nothing is falling. */
+  rainRate: number;
+  /** True when what is falling is snow rather than rain. */
+  snowing: boolean;
 }
 
 export interface ForecastHour {
@@ -22,6 +26,8 @@ export interface ForecastHour {
   windSpeed: number;
   gust: number;
   windDirection: number;
+  /** mm/h of water falling during the hour. */
+  rainRate: number;
 }
 
 export interface DailyPeak {

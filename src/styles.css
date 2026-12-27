@@ -72,6 +72,10 @@ main { display: flex; flex-direction: column; flex: 1; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; margin-bottom: 6px; }
 .legend i { display: inline-block; width: 16px; margin-right: 6px; vertical-align: 0.28em; border-top: 2px solid var(--band); }
 .legend .key-gust { border-top: 8px solid rgba(196, 210, 218, 0.4); vertical-align: -0.02em; }
+.legend .key-rain { width: 6px; border-top: 10px solid #cde4ff; vertical-align: -0.1em; }
+.rain-bar { fill: #cde4ff; opacity: 0.75; }
+.rain-base { stroke: var(--line); }
+.rain-summary { color: #cde4ff; }
 .plot { position: relative; touch-action: pan-y; }
 .plot svg { display: block; }
 .gust-ribbon { fill: var(--gust); opacity: 0.2; }

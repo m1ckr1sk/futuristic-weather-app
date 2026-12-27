@@ -35,3 +35,11 @@ _Avoid_: Severity, warning level
 **Daily Peak**:
 The highest Wind Speed and the highest Gust across one whole calendar day at a Place. The two may come from different hours.
 _Avoid_: Daily max, daily average
+
+**Rain Rate**:
+How fast rain or snow is falling at a Place, in millimetres of water per hour. Snow counts by the water it would melt to.
+_Avoid_: Precipitation, rainfall (for a rate)
+
+**Rain Intensity**:
+One of three named strengths, set by Rain Rate: light (under 2.5 mm/h), moderate (2.5 to 10 mm/h) and heavy (over 10 mm/h). No Rain Intensity applies when nothing is falling.
+_Avoid_: Rain band (confusable with Wind Band)

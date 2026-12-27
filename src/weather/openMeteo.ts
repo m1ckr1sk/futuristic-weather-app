@@ -21,12 +21,17 @@ interface RawForecast {
     wind_direction_10m: number;
     temperature_2m: number;
     weather_code: number;
+    precipitation: number;
+    rain: number;
+    showers: number;
+    snowfall: number;
   };
   hourly: {
     time: string[];
     wind_speed_10m: number[];
     wind_gusts_10m: number[];
     wind_direction_10m: number[];
+    precipitation: number[];
   };
   daily: {
     time: string[];
@@ -36,6 +41,10 @@ interface RawForecast {
 }
 
 const HOURS_AHEAD = 48;
+/** Current amounts cover the last 15 minutes. */
+const PER_HOUR = 4;
+/** Open-Meteo: 1 cm of snow is about 0.7 mm of water. */
+const SNOW_CM_TO_WATER_MM = 0.7;
 
 async function getJson<T>(url: string): Promise<T> {
   const response = await fetch(url);
@@ -47,8 +56,8 @@ export async function getForecast(place: Place): Promise<Forecast> {
   const params = new URLSearchParams({
     latitude: String(place.latitude),
     longitude: String(place.longitude),
-    current: 'wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m,weather_code',
-    hourly: 'wind_speed_10m,wind_gusts_10m,wind_direction_10m',
+    current: 'wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m,weather_code,precipitation,rain,showers,snowfall',
+    hourly: 'wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation',
     daily: 'wind_speed_10m_max,wind_gusts_10m_max',
     wind_speed_unit: 'mph',
     timezone: 'Europe/London',
@@ -67,12 +76,16 @@ export async function getForecast(place: Place): Promise<Forecast> {
       windDirection: c.wind_direction_10m,
       temperature: c.temperature_2m,
       condition: CONDITIONS[c.weather_code] ?? 'Unknown',
+      // The fields can disagree (a total of 0 beside 0.03 mm of showers), so take the largest.
+      rainRate: Math.max(c.precipitation, c.rain + c.showers + c.snowfall * SNOW_CM_TO_WATER_MM) * PER_HOUR,
+      snowing: c.snowfall > 0 && c.rain + c.showers === 0,
     },
     hours: h.time.slice(first, first + HOURS_AHEAD).map((time, i) => ({
       time,
       windSpeed: h.wind_speed_10m[first + i]!,
       gust: h.wind_gusts_10m[first + i]!,
       windDirection: h.wind_direction_10m[first + i]!,
+      rainRate: h.precipitation[first + i]!, // an hour's amount is its rate per hour
     })),
     days: raw.daily.time.map((date, i) => ({
       date,

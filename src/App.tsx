@@ -20,7 +20,15 @@ export default function App() {
 
   return (
     <div className="app" style={{ '--band': band.color } as React.CSSProperties}>
-      {current && <WindFlow windDirection={current.windDirection} windSpeed={current.windSpeed} color={band.color} />}
+      {current && (
+        <WindFlow
+          windDirection={current.windDirection}
+          windSpeed={current.windSpeed}
+          color={band.color}
+          rainRate={current.rainRate}
+          snowing={current.snowing}
+        />
+      )}
       <header className="top-bar">
         <PlaceSearch onChoose={setPlace} />
         <UnitSwitch unit={unit} onChange={setUnit} />

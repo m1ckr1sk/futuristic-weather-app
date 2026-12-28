@@ -1,6 +1,6 @@
 import { fakeForecastResponse, json, type FakeForecastOptions } from '../weather/fakeOpenMeteo';
 
-type Reply = Response | (() => Response) | Error;
+type Reply = Response | (() => Response | Promise<Response>) | Error;
 
 /** Fakes Open-Meteo at the network boundary. Queue replies per service; the last one repeats. */
 export function fakeNetwork() {
@@ -18,6 +18,11 @@ export function fakeNetwork() {
     fetch,
     forecast(options?: FakeForecastOptions) {
       queues.forecast.push(json(fakeForecastResponse(options)));
+      return api;
+    },
+    /** The forecast service never answers, so the screen stays as it is while waiting. */
+    forecastHangs() {
+      queues.forecast.push(() => new Promise<Response>(() => {}));
       return api;
     },
     forecastFails() {

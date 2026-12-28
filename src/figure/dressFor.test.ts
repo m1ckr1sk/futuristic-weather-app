@@ -16,3 +16,15 @@ describe('dressFor', () => {
     expect(dressFor(24).description).toMatch(/shorts/);
   });
 });
+
+describe('dressFor in the rain', () => {
+  test('puts up an umbrella when it is raining', () => {
+    expect(dressFor(14, { raining: true })).toMatchObject({ outfit: 'mild', umbrella: true });
+    expect(dressFor(14, { raining: true }).description).toMatch(/under an umbrella/);
+  });
+
+  test('has no umbrella when it is dry', () => {
+    expect(dressFor(14).umbrella).toBe(false);
+    expect(dressFor(14).description).not.toMatch(/umbrella/);
+  });
+});

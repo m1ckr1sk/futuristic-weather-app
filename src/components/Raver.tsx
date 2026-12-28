@@ -27,24 +27,56 @@ const POSES: Record<'hug' | 'down' | 'rave', Arms> = {
   ],
 };
 
+const UMBRELLA_ARM: Arms[number] = [[73, 57], [84, 75], [88, 60]];
+
+/**
+ * An umbrella drawn upright with its handle at 0,0, painted with an ant: black canopy,
+ * outlined so it shows on a night sky.
+ */
+function Umbrella() {
+  return (
+    <g className="raver-umbrella" transform="translate(88 60) rotate(-10)">
+      <path d="M0 -100 L0 -4 Q0 6 -7 4" fill="none" stroke="#c7ccd2" strokeWidth="2" strokeLinecap="round" />
+      <path
+        d="M-44 -72 Q-40 -98 0 -100 Q40 -98 44 -72 Q33 -78 22 -72 Q11 -78 0 -72 Q-11 -78 -22 -72 Q-33 -78 -44 -72 Z"
+        fill="#17191f"
+        stroke={INK}
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+      <path d="M0 -100 L-22 -72 M0 -100 L0 -72 M0 -100 L22 -72" stroke="#3a3e48" strokeWidth="0.9" />
+      <path d="M0 -100 L0 -105" stroke="#c7ccd2" strokeWidth="2" strokeLinecap="round" />
+      {/* The ant, walking across the canopy. */}
+      <g transform="translate(-2 -86)" fill={HAIR} stroke={HAIR} strokeLinecap="round">
+        <ellipse cx="9" cy="0" rx="5.5" ry="3.6" stroke="none" />
+        <ellipse cx="1.5" cy="0" rx="2.8" ry="2" stroke="none" />
+        <circle cx="-4.5" cy="-0.8" r="2.4" stroke="none" />
+        <path d="M0 0 L-3 5 M1.5 0 L1.5 5.5 M3 0 L6 5 M0 0 L-3 -4.5 M1.5 0 L2 -5 M3 0 L6 -4.5" strokeWidth="0.9" fill="none" />
+        <path d="M-6 -2.5 Q-9 -7 -12 -6.5 M-5 -3 Q-6 -8 -9 -9" strokeWidth="0.8" fill="none" />
+      </g>
+    </g>
+  );
+}
+
 const line = (points: [number, number][]) => points.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('');
 
 /**
  * A stick-figure raver with twin green hair spikes and a flag jumper, dressed for the
  * temperature: wrapped up and shivering in the cold, in shorts and dancing when it is warm.
  */
-export function Raver({ temperature }: { temperature: number }) {
+export function Raver({ temperature, raining }: { temperature: number; raining: boolean }) {
   const id = useId();
-  const { outfit, shiver, description } = dressFor(temperature);
+  const { outfit, shiver, umbrella, description } = dressFor(temperature, { raining });
   const wrapped = outfit === 'freezing';
   const pose = outfit === 'warm' ? 'rave' : outfit === 'mild' ? 'down' : 'hug';
-  const arms = POSES[pose];
+  // With an umbrella his right hand holds the handle beside him.
+  const arms = umbrella ? [POSES[pose][0]!, UMBRELLA_ARM] : POSES[pose];
   const sleeve = wrapped ? COAT : RED;
   const short = outfit === 'warm';
   const torsoBottom = short ? 92 : 98;
 
   return (
-    <svg className={`raver raver-${outfit} shiver-${shiver}`} viewBox="0 0 120 165" role="img" aria-label={description}>
+    <svg className={`raver raver-${outfit} shiver-${shiver}`} viewBox="0 -42 120 207" role="img" aria-label={description}>
       <defs>
         <clipPath id={`${id}-torso`}>
           <path d={`M47 52 Q60 48 73 52 L75 ${torsoBottom} L45 ${torsoBottom} Z`} />
@@ -84,7 +116,7 @@ export function Raver({ temperature }: { temperature: number }) {
 
         {/* Arms: sleeves, then hands or mittens. */}
         {arms.map(([shoulder, elbow, hand], side) => (
-          <g key={side} className={`raver-arm raver-arm-${side ? 'right' : 'left'}`} strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <g key={side} className={`raver-arm raver-arm-${side ? 'right' : 'left'}${umbrella && side ? ' holding' : ''}`} strokeLinecap="round" strokeLinejoin="round" fill="none">
             {short ? (
               <>
                 <path d={line([shoulder, elbow, hand])} stroke={INK} strokeWidth="2.6" />
@@ -132,6 +164,8 @@ export function Raver({ temperature }: { temperature: number }) {
             </g>
           )}
         </g>
+
+        {umbrella && <Umbrella />}
       </g>
 
       {/* Breath clouds in the freezing cold. */}

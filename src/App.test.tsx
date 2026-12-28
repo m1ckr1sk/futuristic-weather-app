@@ -165,3 +165,14 @@ test('the raver dresses for the temperature', async () => {
   render(<App />);
   expect(await screen.findByRole('img', { name: /coat, scarf, earmuffs and mittens/ })).toBeInTheDocument();
 });
+
+test('the raver puts up an umbrella when it is raining, and not for snow', async () => {
+  fakeNetwork().forecast({ fallen: { precipitation: 1.1, rain: 1.1 } });
+  const { unmount } = render(<App />);
+  expect(await screen.findByRole('img', { name: /under an umbrella/ })).toBeInTheDocument();
+  unmount();
+
+  fakeNetwork().forecast({ fallen: { precipitation: 0.1, snowfall: 0.2 } });
+  render(<App />);
+  expect(await screen.findByRole('img', { name: /^Raver/ })).not.toHaveAccessibleName(/umbrella/);
+});

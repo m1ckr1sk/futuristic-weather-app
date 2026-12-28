@@ -61,9 +61,11 @@ jobs:
 
       - name: Build and push the image
         run: |
+          # The build's own output shows in this log, to help when it fails.
           az acr build --registry "$REGISTRY" \
             --image "$APP:${{ github.sha }}" --image "$APP:latest" \
-            --no-logs --output none .
+            --build-arg VERSION="${{ github.sha }}" \
+            --output none .
           echo "IMAGE=$REGISTRY_SERVER/$APP:${{ github.sha }}" >> "$GITHUB_ENV"
 
       - name: Deploy the container app
@@ -78,16 +80,25 @@ jobs:
             --query properties.outputs.url.value --output tsv)
           echo "URL=$url" >> "$GITHUB_ENV"
 
-      - name: Check it is up
+      - name: Check the new version is serving
         run: |
-          # The app scales to zero, so the first request can take a while.
-          for attempt in $(seq 1 12); do
-            if curl --fail --silent --max-time 30 "$URL/healthz" > /dev/null &&
-               curl --fail --silent --max-time 30 "$URL/" | grep -q '<title>Futuristic Weather</title>'; then
-              echo "### Deployed to $URL" >> "$GITHUB_STEP_SUMMARY"
-              exit 0
+          # The app scales to zero, so the first request can take a while, and the old
+          # revision can keep answering for a minute after the new one takes over. Wait
+          # until the new commit answers three times running.
+          matched=0
+          for attempt in $(seq 1 30); do
+            live=$(curl --fail --silent --max-time 30 "$URL/version.txt" || true)
+            if [ "$live" = "$GITHUB_SHA" ] && curl --fail --silent --max-time 30 "$URL/healthz" > /dev/null; then
+              matched=$((matched + 1))
+              if [ "$matched" -ge 3 ]; then
+                echo "### Deployed $GITHUB_SHA to $URL" >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+            else
+              matched=0
+              echo "Attempt $attempt: serving '${live:-nothing yet}', waiting for $GITHUB_SHA"
             fi
             sleep 10
           done
-          echo "$URL did not respond" >&2
+          echo "$URL is not serving $GITHUB_SHA" >&2
           exit 1

@@ -206,6 +206,74 @@ test('the conditions line gives the Cloud Cover', async () => {
   expect(screen.getByText(/Overcast, 100% cloud, 9°C/)).toBeInTheDocument();
 });
 
+describe('using my location', () => {
+  /** Answers the browser's location request with a position, or a GeolocationPositionError code. */
+  function fakeLocation(answer: { latitude: number; longitude: number } | { code: 1 | 2 | 3 }) {
+    const getCurrentPosition = vi.fn((found: PositionCallback, failed?: PositionErrorCallback | null) => {
+      if ('code' in answer) failed?.({ code: answer.code, message: '', PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 } as GeolocationPositionError);
+      else found({ coords: { ...answer, accuracy: 20 }, timestamp: Date.now() } as GeolocationPosition);
+    });
+    Object.defineProperty(navigator, 'geolocation', { value: { getCurrentPosition }, configurable: true });
+    return getCurrentPosition;
+  }
+
+  test('shows the wind where I am, and remembers it', async () => {
+    const net = fakeNetwork().forecast();
+    fakeLocation({ latitude: 51.4545, longitude: -2.5879 });
+    const { unmount } = render(<App />);
+    await windNow();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Use my location' }));
+
+    expect(await screen.findByRole('heading', { name: 'Your location' })).toBeInTheDocument();
+    expect(screen.getByText('51.45°N, 2.59°W')).toBeInTheDocument();
+    // Rounded to about 100 m: plenty for a forecast, and less to send.
+    expect(net.forecastRequests().at(-1)?.searchParams.get('latitude')).toBe('51.455');
+    expect(net.forecastRequests().at(-1)?.searchParams.get('longitude')).toBe('-2.588');
+
+    unmount();
+    render(<App />);
+    expect(screen.getByRole('heading', { name: 'Your location' })).toBeInTheDocument();
+  });
+
+  test('says so when I am outside the UK, and keeps the Place shown', async () => {
+    fakeNetwork().forecast();
+    fakeLocation({ latitude: 48.8566, longitude: 2.3522 });
+    render(<App />);
+    await windNow();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Use my location' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('You’re outside the UK, so the forecast is for a UK Place only.');
+    expect(screen.getByRole('heading', { name: /Southampton/ })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  test('says so when location access is refused', async () => {
+    fakeNetwork().forecast();
+    fakeLocation({ code: 1 });
+    render(<App />);
+    await windNow();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Use my location' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Location access is turned off for this site.');
+  });
+
+  test('says so when the location can’t be found', async () => {
+    fakeNetwork().forecast();
+    fakeLocation({ code: 3 });
+    render(<App />);
+    await windNow();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Use my location' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t find your location.');
+  });
+});
+
 describe('Gale-strength gusts in the next 48 hours', () => {
   // The fake forecast starts at 17:00 on Friday 18 December; hour i is i hours after midnight.
   const galeBetween = (...runs: [number, number][]) => (i: number) => (runs.some(([a, b]) => i >= a && i <= b) ? 30 : 10);

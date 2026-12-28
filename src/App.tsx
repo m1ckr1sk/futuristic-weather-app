@@ -1,6 +1,7 @@
 import { DailyPeaks } from './components/DailyPeaks';
 import { Freshness } from './components/Freshness';
 import { Raver } from './components/Raver';
+import { MyLocation } from './components/MyLocation';
 import { PlaceSearch } from './components/PlaceSearch';
 import { UkMap } from './components/UkMap';
 import { UnitSwitch } from './components/UnitSwitch';
@@ -41,6 +42,7 @@ export default function App() {
       )}
       <header className="top-bar">
         <PlaceSearch onChoose={setPlace} />
+        <MyLocation onChoose={setPlace} />
         <UnitSwitch unit={unit} onChange={setUnit} />
       </header>
 

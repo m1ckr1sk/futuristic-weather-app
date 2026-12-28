@@ -93,3 +93,30 @@ test('the whole screen, with the graph and the daily peaks', async ({ page }) =>
   await expect(page).toHaveScreenshot('whole-screen.png', { fullPage: true });
   expect(errors).toEqual([]);
 });
+
+test.describe('using my location', () => {
+  test.use({ permissions: ['geolocation'] });
+
+  test('in the UK, shows the forecast there', async ({ page, context }) => {
+    await context.setGeolocation({ latitude: 51.4545, longitude: -2.5879 });
+    const errors = await open(page, { currentTime: NOON, temperature: 9, feelsLike: 6.2, cloudCover: 70, weatherCode: 3 });
+
+    await page.getByRole('button', { name: 'Use my location' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Your location' })).toBeVisible();
+    await expect(page.getByText('51.45°N, 2.59°W')).toBeVisible();
+    await expect(page.locator('.top-bar')).toHaveScreenshot('my-location-top-bar.png');
+    expect(errors).toEqual([]);
+  });
+
+  test('outside the UK, says so', async ({ page, context }) => {
+    await context.setGeolocation({ latitude: 48.8566, longitude: 2.3522 });
+    const errors = await open(page, { currentTime: NOON, temperature: 9, feelsLike: 6.2, cloudCover: 70, weatherCode: 3 });
+
+    await page.getByRole('button', { name: 'Use my location' }).click();
+
+    await expect(page.getByRole('alert')).toHaveText(/outside the UK/);
+    await expect(page).toHaveScreenshot('my-location-outside-uk.png');
+    expect(errors).toEqual([]);
+  });
+});

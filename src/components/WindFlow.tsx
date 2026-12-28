@@ -14,6 +14,8 @@ interface WindFlowProps {
 }
 
 const RAIN_COLOR = 'rgb(205, 228, 255)';
+/** Sharper on high-resolution screens, but no more than 2 canvas pixels per CSS pixel, to keep it fast. */
+const MOST_PIXELS_PER_PX = 2;
 const CLOUD_COLOR = '214, 222, 232';
 
 /** The colour mixed toward white by the given share, so it stands out on a blue sky. */
@@ -80,6 +82,7 @@ export function WindFlow({ windDirection, windSpeed, color, rainRate, snowing, c
 
     let w = 0;
     let h = 0;
+    let ratio = 0;
     let frame = 0;
     let streaks: { x: number; y: number; depth: number; phase: number }[] = [];
     let drops: { x: number; y: number; depth: number; phase: number }[] = [];
@@ -102,13 +105,39 @@ export function WindFlow({ windDirection, windSpeed, color, rainRate, snowing, c
         phase: Math.random() * Math.PI * 2,
       }));
 
+    /**
+     * Keeps a set at the count the area needs. On a resize the ones already there move
+     * with it rather than being scattered afresh, so nothing jumps; only the difference
+     * is added or dropped.
+     */
+    const fit = <T extends { x: number; y: number }>(list: T[], count: number, make: (n: number) => T[], sx: number, sy: number) => {
+      for (const p of list) {
+        p.x *= sx;
+        p.y *= sy;
+      }
+      const n = Math.round(count);
+      return list.length > n ? list.slice(0, n) : list.concat(make(n - list.length));
+    };
+
+    /** Matches the canvas to its size on screen. False when nothing changed. */
     const size = () => {
-      w = canvas.width = canvas.clientWidth;
-      h = canvas.height = canvas.clientHeight;
-      streaks = scatter((w * h) / 6500);
-      drops = scatter(((w * h) / 4000) * density);
+      const cw = canvas.clientWidth;
+      const ch = canvas.clientHeight;
+      const r = Math.min(window.devicePixelRatio || 1, MOST_PIXELS_PER_PX);
+      if (cw === w && ch === h && r === ratio) return false;
+      canvas.width = Math.round(cw * r);
+      canvas.height = Math.round(ch * r);
+      g.setTransform(r, 0, 0, r, 0, 0); // draw in CSS pixels
+      const sx = w ? cw / w : 1;
+      const sy = h ? ch / h : 1;
+      w = cw;
+      h = ch;
+      ratio = r;
+      streaks = fit(streaks, (w * h) / 6500, scatter, sx, sy);
+      drops = fit(drops, ((w * h) / 4000) * density, scatter, sx, sy);
       // A few small clouds in a mostly clear sky; enough to close up when overcast.
-      clouds = puff ? gather(Math.max(2, ((w * h) / 60000) * cover)) : [];
+      clouds = puff ? fit(clouds, Math.max(2, ((w * h) / 60000) * cover), gather, sx, sy) : [];
+      return true;
     };
 
     const wrap = (p: { x: number; y: number }, margin: number) => {
@@ -181,17 +210,18 @@ export function WindFlow({ windDirection, windSpeed, color, rainRate, snowing, c
       if (!still) frame = requestAnimationFrame(draw);
     };
 
-    const onResize = () => {
-      size();
-      if (still) draw();
-    };
+    // Watch the canvas itself: it follows the page's height as content loads, and it
+    // doesn't change when a phone's address bar slides in and out while scrolling.
+    const observer = new ResizeObserver(() => {
+      if (size() && still) draw();
+    });
 
     size();
     draw();
-    window.addEventListener('resize', onResize);
+    observer.observe(canvas);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener('resize', onResize);
+      observer.disconnect();
     };
   }, [windDirection, windSpeed, color, rainRate, snowing, cloudCover, daylight]);
 

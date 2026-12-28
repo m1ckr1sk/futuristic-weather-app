@@ -113,6 +113,57 @@ describe('keeping the forecast fresh', () => {
   });
 });
 
+describe('a return visit', () => {
+  const HOUR = 60 * 60_000;
+
+  test('shows the last forecast for the Place at once, then the fresh one', async () => {
+    fakeNetwork().forecast({ windSpeed: 18 });
+    const { unmount } = render(<App />);
+    await windNow();
+    unmount();
+
+    fakeNetwork().forecast({ windSpeed: 25 });
+    render(<App />);
+
+    // Straight away, before the network answers.
+    expect(within(screen.getByRole('region', { name: 'Wind now' })).getByText('18')).toBeInTheDocument();
+    expect(await within(await windNow()).findByText('25')).toBeInTheDocument();
+  });
+
+  test('does not show a forecast more than three hours old as the weather now', async () => {
+    fakeNetwork().forecast({ windSpeed: 18 });
+    const { unmount } = render(<App />);
+    await windNow();
+    unmount();
+
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 3 * HOUR + 60_000);
+    fakeNetwork().forecast({ windSpeed: 25 });
+    render(<App />);
+
+    expect(screen.queryByRole('region', { name: 'Wind now' })).not.toBeInTheDocument();
+    expect(screen.getByText('Loading the forecast…')).toBeInTheDocument();
+    expect(await within(await windNow()).findByText('25')).toBeInTheDocument();
+  });
+
+  test('choosing the Place already shown keeps its forecast on screen', async () => {
+    fakeNetwork().forecast({ windSpeed: 18 }).search(NEWPORTS);
+    render(<App />);
+    await windNow();
+    const search = screen.getByRole('combobox', { name: 'Search for a place' });
+    await userEvent.type(search, 'Newport');
+    await userEvent.click(await screen.findByRole('option', { name: 'Newport, Isle of Wight, England' }));
+    await screen.findByRole('heading', { name: /Newport/ });
+    await windNow();
+
+    fakeNetwork().forecastHangs().search(NEWPORTS);
+    await userEvent.type(search, 'Newport');
+    await userEvent.click(await screen.findByRole('option', { name: 'Newport, Isle of Wight, England' }));
+
+    expect(screen.getByRole('region', { name: 'Wind now' })).toBeInTheDocument();
+    expect(screen.queryByText('Loading the forecast…')).not.toBeInTheDocument();
+  });
+});
+
 test('when the first load fails, Retry tries again', async () => {
   fakeNetwork().forecastFails().forecast({ windSpeed: 18 });
   render(<App />);

@@ -12,6 +12,8 @@ export interface FakeForecastOptions {
   hourlyRain?: (i: number) => number;
   /** °C now. */
   temperature?: number;
+  /** °C it feels like now, with wind chill and humidity. */
+  feelsLike?: number;
   /** Cloud Cover now, in %. */
   cloudCover?: number;
   /** Cloud Cover in each hour of the forecast, in %. */
@@ -38,6 +40,7 @@ export function fakeForecastResponse(o: FakeForecastOptions = {}) {
       wind_gusts_10m: speed * 1.5,
       wind_direction_10m: o.windDirection ?? 228,
       temperature_2m: o.temperature ?? 9.3,
+      apparent_temperature: o.feelsLike ?? 5.8,
       weather_code: o.weatherCode ?? 3,
       precipitation: o.fallen?.precipitation ?? 0,
       rain: o.fallen?.rain ?? 0,

@@ -14,6 +14,8 @@ export interface CurrentConditions {
   gust: number;
   windDirection: number;
   temperature: number;
+  /** °C it feels like, with wind chill and humidity. */
+  feelsLike: number;
   condition: string;
   /** mm/h of water, rain and snow together. 0 when nothing is falling. */
   rainRate: number;

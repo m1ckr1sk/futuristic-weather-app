@@ -20,6 +20,7 @@ interface RawForecast {
     wind_gusts_10m: number;
     wind_direction_10m: number;
     temperature_2m: number;
+    apparent_temperature: number;
     weather_code: number;
     precipitation: number;
     rain: number;
@@ -60,7 +61,7 @@ export async function getForecast(place: Place): Promise<Forecast> {
   const params = new URLSearchParams({
     latitude: String(place.latitude),
     longitude: String(place.longitude),
-    current: 'wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m,weather_code,precipitation,rain,showers,snowfall,cloud_cover',
+    current: 'wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m,apparent_temperature,weather_code,precipitation,rain,showers,snowfall,cloud_cover',
     hourly: 'wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation,cloud_cover',
     daily: 'wind_speed_10m_max,wind_gusts_10m_max,sunrise,sunset',
     wind_speed_unit: 'mph',
@@ -80,6 +81,7 @@ export async function getForecast(place: Place): Promise<Forecast> {
       gust: c.wind_gusts_10m,
       windDirection: c.wind_direction_10m,
       temperature: c.temperature_2m,
+      feelsLike: c.apparent_temperature,
       condition: CONDITIONS[c.weather_code] ?? 'Unknown',
       // The fields can disagree (a total of 0 beside 0.03 mm of showers), so take the largest.
       rainRate: Math.max(c.precipitation, c.rain + c.showers + c.snowfall * SNOW_CM_TO_WATER_MM) * PER_HOUR,

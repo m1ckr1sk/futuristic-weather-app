@@ -11,8 +11,10 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? 'github' : 'list',
   ignoreSnapshots: !!process.env.CI,
-  expect: { timeout: 15_000, toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled' } },
-  use: { baseURL: 'http://localhost:3100', reducedMotion: 'no-preference' },
+  expect: { timeout: 15_000, toHaveScreenshot: { maxDiffPixels: 50, animations: 'disabled' } },
+  // Reduced motion draws the background once instead of every frame, so pages settle
+  // quickly for screenshots. (?antic= still holds an antic on screen.)
+  use: { baseURL: 'http://localhost:3100', reducedMotion: 'reduce' },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } } },
     { name: 'phone', use: { ...devices['Pixel 7'] } },

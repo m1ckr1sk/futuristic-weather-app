@@ -91,7 +91,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Hero */
 main { display: flex; flex-direction: column; flex: 1; }
 .hero {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: auto auto 1fr; grid-template-areas: 'place place map' 'conditions conditions map' 'wind raver map';
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: auto auto auto 1fr; grid-template-areas: 'place place map' 'conditions conditions map' 'sun sun map' 'wind raver map';
   align-content: end; column-gap: 24px; flex: 1; padding-top: 28px; margin-bottom: 12px;
   text-shadow: 0 0 22px var(--bg), 0 0 8px var(--bg);
 }
@@ -99,6 +99,7 @@ main { display: flex; flex-direction: column; flex: 1; }
 .place h1 { font-size: 26px; font-weight: 600; }
 .region { color: var(--soft); }
 .conditions { grid-area: conditions; color: var(--soft); margin-top: 4px; }
+.sun { grid-area: sun; color: var(--muted); font-size: 13px; margin-top: 2px; }
 .conditions button, .freshness button { background: var(--panel); border: 1px solid var(--line); padding: 3px 10px; margin-left: 4px; }
 .problem, .stale { color: #ffd28a; }
 .wind-now { grid-area: wind; align-self: end; }
@@ -210,7 +211,7 @@ footer { font-size: 12px; color: var(--muted); margin-top: 16px; }
 
 @media (max-width: 700px) {
   .place-search { flex-basis: 100%; }
-  .hero { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto; grid-template-areas: 'place map' 'conditions conditions' 'wind raver'; padding-top: 20px; }
+  .hero { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto; grid-template-areas: 'place map' 'conditions conditions' 'sun sun' 'wind raver'; padding-top: 20px; }
   .raver { height: 130px; }
   .place { display: block; }
   .uk-map { width: 62px; align-self: start; }

@@ -206,6 +206,32 @@ test('the conditions line gives the Cloud Cover', async () => {
   expect(screen.getByText(/Overcast, 100% cloud, 9°C/)).toBeInTheDocument();
 });
 
+describe('feels like', () => {
+  test('the conditions line says what the temperature feels like', async () => {
+    fakeNetwork().forecast({ cloudCover: 100, temperature: 6.8, feelsLike: 2.4 });
+    render(<App />);
+    await windNow();
+
+    expect(screen.getByText(/Overcast, 100% cloud, 7°C, feels like 2°C/)).toBeInTheDocument();
+  });
+
+  test('leaves it out when it feels the same as it is', async () => {
+    fakeNetwork().forecast({ temperature: 6.8, feelsLike: 7.2 });
+    render(<App />);
+    await windNow();
+
+    expect(screen.getByText(/7°C/)).not.toHaveTextContent(/feels like/);
+  });
+});
+
+test('shows sunrise and sunset at the Place', async () => {
+  fakeNetwork().forecast();
+  render(<App />);
+  await windNow();
+
+  expect(screen.getByText('Sunrise 08:03, sunset 16:04')).toBeInTheDocument();
+});
+
 test('the raver dresses for the temperature', async () => {
   fakeNetwork().forecast({ temperature: 24 });
   const { unmount } = render(<App />);

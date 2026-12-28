@@ -1,7 +1,7 @@
 import type { Forecast, Place } from './types';
 
 /** Change the version whenever the shape of Forecast changes, so old saved ones are ignored. */
-const KEY = 'forecasts-v1';
+const KEY = 'forecasts-v2';
 /** How many Places' forecasts to keep. */
 const KEEP = 5;
 /** Older than this, a saved forecast is too stale to show as the weather now. */

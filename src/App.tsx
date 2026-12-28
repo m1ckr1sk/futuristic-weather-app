@@ -1,12 +1,14 @@
 import { DailyPeaks } from './components/DailyPeaks';
 import { Freshness } from './components/Freshness';
 import { Raver } from './components/Raver';
+import { MyLocation } from './components/MyLocation';
 import { PlaceSearch } from './components/PlaceSearch';
 import { UkMap } from './components/UkMap';
 import { UnitSwitch } from './components/UnitSwitch';
 import { WindFlow } from './components/WindFlow';
 import { WindGraph } from './components/WindGraph';
 import { WindNow } from './components/WindNow';
+import { hourLabel } from './components/time';
 import { daylight } from './sky/daylight';
 import { useStored } from './storage';
 import { SOUTHAMPTON, isPlace } from './weather/places';
@@ -40,6 +42,7 @@ export default function App() {
       )}
       <header className="top-bar">
         <PlaceSearch onChoose={setPlace} />
+        <MyLocation onChoose={setPlace} />
         <UnitSwitch unit={unit} onChange={setUnit} />
       </header>
 
@@ -55,8 +58,13 @@ export default function App() {
               <p className="conditions">
                 {forecast.current.condition}, {Math.round(forecast.current.cloudCover)}% cloud,{' '}
                 {Math.round(forecast.current.temperature)}°C
+                {Math.round(forecast.current.feelsLike) !== Math.round(forecast.current.temperature) &&
+                  `, feels like ${Math.round(forecast.current.feelsLike)}°C`}
                 <span aria-hidden="true"> · </span>
                 <Freshness updatedAt={updatedAt} failed={failed} onRetry={retry} />
+              </p>
+              <p className="sun">
+                Sunrise {hourLabel(forecast.current.sunrise)}, sunset {hourLabel(forecast.current.sunset)}
               </p>
               <WindNow current={forecast.current} unit={unit} />
               <Raver
@@ -64,6 +72,8 @@ export default function App() {
                 raining={forecast.current.rainRate > 0 && !forecast.current.snowing}
                 windSpeed={forecast.current.windSpeed}
                 windDirection={forecast.current.windDirection}
+                snowing={forecast.current.snowing}
+                night={day < 0.5}
               />
             </>
           ) : failed ? (

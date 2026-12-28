@@ -23,6 +23,7 @@ describe('getForecast', () => {
       gust: 27,
       windDirection: 228,
       temperature: 9.3,
+      feelsLike: 5.8,
       condition: 'Overcast',
       rainRate: 0,
       snowing: false,
@@ -39,6 +40,13 @@ describe('getForecast', () => {
 
     expect(current.sunrise).toBe('2026-12-19T08:03');
     expect(current.sunset).toBe('2026-12-19T16:04');
+  });
+
+  test('asks for the temperature it feels like', async () => {
+    const fetch = serve(json(fakeForecastResponse({ feelsLike: -3.2 })));
+
+    expect((await getForecast(southampton)).current.feelsLike).toBe(-3.2);
+    expect(new URL(String(fetch.mock.calls[0]![0])).searchParams.get('current')).toMatch(/apparent_temperature/);
   });
 
   test('gives the Cloud Cover now', async () => {

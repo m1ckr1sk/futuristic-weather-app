@@ -17,6 +17,10 @@ interface RaverProps {
   windSpeed: number;
   /** Degrees the wind comes from; his hair bends the way it is going. */
   windDirection: number;
+  /** Snow is falling: he wears a woolly hat. */
+  snowing: boolean;
+  /** After dark he waves the glowstick more. */
+  night: boolean;
 }
 
 /**
@@ -24,10 +28,10 @@ interface RaverProps {
  * the temperature: wrapped up and shivering in the cold, in shorts and dancing when warm,
  * under an ant umbrella in the rain, with his hair blown about by the wind.
  */
-export function Raver({ temperature, raining, windSpeed, windDirection }: RaverProps) {
+export function Raver({ temperature, raining, windSpeed, windDirection, snowing, night }: RaverProps) {
   const id = useId();
-  const antic = useAntic();
-  const { outfit, shiver, umbrella, description } = dressFor(temperature, { raining });
+  const antic = useAntic({ night });
+  const { outfit, shiver, umbrella, insideOut, hat, description } = dressFor(temperature, { raining, snowing, windSpeed });
   const hair = hairInWind(windSpeed, windDirection);
   const wrapped = outfit === 'freezing';
   const short = outfit === 'warm';
@@ -63,8 +67,8 @@ export function Raver({ temperature, raining, windSpeed, windDirection }: RaverP
           {wrapped && <Parka />}
           <Arms arms={arms} inAntic={inAntic} antic={antic} short={short} wrapped={wrapped} umbrella={!!umbrella} />
           {(outfit === 'cold' || wrapped) && <Scarf />}
-          <Head hair={hair} shiver={shiver} antic={antic} short={short} wrapped={wrapped} fills={fills} />
-          {umbrella && <Umbrella />}
+          <Head hair={hair} shiver={shiver} antic={antic} short={short} wrapped={wrapped} hat={hat} fills={fills} />
+          {umbrella && <Umbrella insideOut={insideOut} />}
         </g>
       </g>
 

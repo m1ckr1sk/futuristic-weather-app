@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { compassPoint, convertWind, formatWind, windBand, type WindUnit } from '../wind/wind';
+import { galeGusts, type GaleGusts } from '../wind/galeGusts';
 import type { ForecastHour } from '../weather/types';
 import { dayName, hourLabel } from './time';
 
@@ -21,6 +22,12 @@ function useWidth<T extends HTMLElement>() {
     return () => observer.disconnect();
   }, []);
   return [ref, width] as const;
+}
+
+/** "Fri 20:00–23:00", or "Sat 22:00–Sun 02:00" when it runs past midnight. */
+function spanLabel({ from, to }: GaleGusts) {
+  const sameDay = to.slice(0, 10) === from.slice(0, 10) || to.endsWith('T00:00');
+  return `${dayName(from)} ${hourLabel(from)}–${sameDay ? '' : `${dayName(to)} `}${hourLabel(to)}`;
 }
 
 const toPath = (points: [number, number][]) =>
@@ -49,6 +56,7 @@ export function WindGraph({ hours, unit }: { hours: ForecastHour[]; unit: WindUn
   const rainTop = base + RAIN_ROW.gap;
   const rainMax = Math.max(RAIN_ROW.fullMmPerHour, ...hours.map(h => h.rainRate));
   const dry = hours.every(h => h.rainRate <= 0);
+  const gales = galeGusts(hours);
 
   // Hard colour stops wherever the Wind Band changes between hours.
   const stops = hours.flatMap((h, i) => {
@@ -74,6 +82,12 @@ export function WindGraph({ hours, unit }: { hours: ForecastHour[]; unit: WindUn
         <span><i className="key-cloud" />Cloud</span>
         <span><i className="key-rain" />Rain</span>
         <span className="muted">{unit}, next {hours.length} hours</span>
+        {gales.length > 0 && (
+          <span className="gale-note">
+            <i className="key-gale" />
+            Gusts at Gale strength {gales.map(spanLabel).join(', ')}
+          </span>
+        )}
       </figcaption>
       <div className="plot" ref={ref} onPointerMove={pick} onPointerDown={pick} onPointerLeave={() => setHover(null)}>
         {width > 0 && (
@@ -83,6 +97,9 @@ export function WindGraph({ hours, unit }: { hours: ForecastHour[]; unit: WindUn
                 {stops}
               </linearGradient>
             </defs>
+            {gales.map(g => (
+              <rect key={g.from} className="gale-gust" x={slot * g.first} width={slot * (g.last - g.first + 1)} y={M.top} height={plotH} />
+            ))}
             <path className="gust-ribbon" d={`${toPath(gustLine)}${toPath([...speedLine].reverse()).replace('M', 'L')}Z`} />
             <path className="speed-area" fill={`url(#${id}-band)`} d={`${toPath(speedLine)}L${x(last)} ${base}L${x(0)} ${base}Z`} />
             <path className="speed-line" stroke={`url(#${id}-band)`} d={toPath(speedLine)} />

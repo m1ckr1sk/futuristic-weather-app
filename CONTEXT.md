@@ -51,3 +51,7 @@ _Avoid_: Cloudiness, cloud amount
 **Daylight**:
 How light the sky is at a Place right now, from night to full day, set by the time against that day's sunrise and sunset. It rises through the twilight around sunrise and falls through the twilight around sunset.
 _Avoid_: Brightness, time of day (for the measure)
+
+**Feels Like**:
+The temperature it feels like at a Place, once wind chill and humidity are taken into account, as the weather service reports it. Shown beside the temperature only when the two differ.
+_Avoid_: Apparent temperature, wind chill (for the figure shown)

@@ -1,16 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ANTICS, anticGap, nextAntic, type AnticName } from './antics';
 
 /** Seconds after the page opens before his first antic. */
 const FIRST_WAIT = { shortest: 4, longest: 8 };
 
 /**
- * The antic the raver is doing right now, or null between them. None for people who
+ * The antic the raver is doing right now, or null between them, favouring the glowstick
+ * at night. None for people who
  * prefer reduced motion. While developing, ?antic=<name> holds one antic on screen,
  * and ?antic=none holds him without any.
  */
-export function useAntic(): AnticName | null {
+export function useAntic({ night = false } = {}): AnticName | null {
   const [antic, setAntic] = useState<AnticName | null>(null);
+  // Read when choosing, so nightfall changes the odds without restarting the timers.
+  const isNight = useRef(night);
+  isNight.current = night;
 
   useEffect(() => {
     if (import.meta.env.DEV) {
@@ -30,7 +34,7 @@ export function useAntic(): AnticName | null {
       timer = window.setTimeout(start, seconds * 1000);
     };
     const start = () => {
-      const next = nextAntic(last);
+      const next = nextAntic(last, Math.random, { night: isNight.current });
       last = next.name;
       setAntic(next.name);
       timer = window.setTimeout(() => {

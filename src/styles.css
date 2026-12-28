@@ -116,6 +116,27 @@ main { display: flex; flex-direction: column; flex: 1; }
 .raver-breath circle { opacity: 0; animation: breath 2.4s ease-out infinite; }
 .raver-breath circle:nth-child(2) { animation-delay: 0.15s; }
 .raver-breath circle:nth-child(3) { animation-delay: 0.3s; }
+/* Antics: now and then he breaks into one for a couple of seconds. */
+.raver .antic-arm { animation: none; }
+.raver .antic-arm.antic-glowstick { transform-origin: 47px 58px; animation: glowstick 0.3s ease-in-out infinite alternate; }
+.raver .antic-arm.antic-horns { transform-origin: 47px 58px; animation: horns 0.18s ease-in-out infinite alternate; }
+.raver-glow { filter: drop-shadow(0 0 2px #9dff5c) drop-shadow(0 0 5px #5cff7a); }
+.antic-pogo .raver-jump { animation: pogo 0.36s cubic-bezier(0.3, 0, 0.7, 1) infinite alternate; }
+.antic-twitch .raver-head { transform-origin: 60px 47px; animation: twitch 0.55s steps(1) infinite; }
+.raver-sound path { transform-origin: 70px 43.7px; animation: sound 0.45s ease-out infinite; }
+.raver-sound path:nth-child(2) { animation-delay: 0.15s; }
+@keyframes glowstick { from { transform: rotate(-22deg); } to { transform: rotate(18deg); } }
+@keyframes horns { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+@keyframes pogo { from { transform: translateY(0); } to { transform: translateY(-14px); } }
+@keyframes twitch {
+  0% { transform: none; }
+  18% { transform: rotate(-10deg) translateX(-1px); }
+  36% { transform: rotate(8deg); }
+  54% { transform: rotate(-6deg) translateY(1px); }
+  72% { transform: rotate(11deg) translateX(1px); }
+  90% { transform: rotate(-3deg); }
+}
+@keyframes sound { from { opacity: 0.95; transform: scale(0.6); } to { opacity: 0; transform: scale(1.35); } }
 @keyframes shiver { from { transform: translateX(-1.3px); } to { transform: translateX(1.3px); } }
 @keyframes shiver-slight {
   0%, 52%, 100% { transform: none; }

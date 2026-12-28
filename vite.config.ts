@@ -10,5 +10,8 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     restoreMocks: true,
     globals: true,
+    // Starting a jsdom worker per file all at once (nine or more here) can fail with
+    // "failed to find the current suite", so start a few at a time.
+    maxWorkers: 4,
   },
 });

@@ -1,6 +1,8 @@
 import { useId } from 'react';
 import { dressFor } from '../figure/dressFor';
+import type { AnticName } from '../figure/antics';
 import { hairInWind } from '../figure/hairInWind';
+import { useAntic } from '../figure/useAntic';
 
 // A retro-futurist cartoon palette: bold outline, flat fills, cream for white.
 const LINE = '#1b1530';
@@ -38,6 +40,15 @@ const POSES: Record<'hug' | 'down' | 'rave', Arm[]> = {
   ],
 };
 const UMBRELLA_ARM: Arm = [[73, 58], [85, 76], [88, 60]];
+
+/** Where his left arm goes for an antic; the rest keep the pose they are in. */
+const ANTIC_ARMS: Partial<Record<AnticName, Arm>> = {
+  horns: [[47, 58], [37, 44], [35, 26]],
+  glowstick: [[47, 58], [36, 44], [31, 28]],
+  whistle: [[47, 58], [37, 57], [53, 47]],
+  pogo: [[47, 58], [42, 40], [40, 22]],
+};
+const POGO_RIGHT_ARM: Arm = [[73, 58], [78, 40], [80, 22]];
 
 const line = (points: Point[]) => points.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('');
 const along = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -87,6 +98,7 @@ interface RaverProps {
  */
 export function Raver({ temperature, raining, windSpeed, windDirection }: RaverProps) {
   const id = useId();
+  const antic = useAntic();
   const { outfit, shiver, umbrella, description } = dressFor(temperature, { raining });
   const hair = hairInWind(windSpeed, windDirection);
   const hairStyle = {
@@ -97,12 +109,17 @@ export function Raver({ temperature, raining, windSpeed, windDirection }: RaverP
   const wrapped = outfit === 'freezing';
   const short = outfit === 'warm';
   const pose = short ? 'rave' : outfit === 'mild' ? 'down' : 'hug';
-  // With an umbrella his right hand holds the handle beside him.
-  const arms = umbrella ? [POSES[pose][0]!, UMBRELLA_ARM] : POSES[pose];
+  // With an umbrella his right hand holds the handle beside him; antics use his left.
+  const anticArm = antic ? ANTIC_ARMS[antic] : undefined;
+  const arms: Arm[] = [
+    anticArm ?? POSES[pose][0]!,
+    umbrella ? UMBRELLA_ARM : antic === 'pogo' ? POGO_RIGHT_ARM : POSES[pose][1]!,
+  ];
+  const manic = antic === 'twitch';
   const torso = 'M45 55 Q46 47 60 47 Q74 47 75 55 L78 91 Q60 97 42 91 Z';
 
   return (
-    <svg className={`raver raver-${outfit} shiver-${shiver}`} viewBox="0 -42 120 207" role="img" aria-label={description}>
+    <svg className={`raver raver-${outfit} shiver-${shiver}${antic ? ` antic-${antic}` : ''}`} viewBox="0 -42 120 207" role="img" aria-label={description}>
       <defs>
         <clipPath id={`${id}-torso`}>
           <path d={torso} />
@@ -123,6 +140,7 @@ export function Raver({ temperature, raining, windSpeed, windDirection }: RaverP
           <stop offset="1" stopColor={CHROME_DARK} />
         </linearGradient>
       </defs>
+      <g className="raver-jump">
       <g className="raver-body" strokeLinejoin="round">
         {/* Legs: tapered jeans, or high-waisted shorts and bare legs, in moon boots. */}
         {([[53, 50], [67, 70]] as const).map(([hip, foot]) => (
@@ -188,7 +206,12 @@ export function Raver({ temperature, raining, windSpeed, windDirection }: RaverP
 
         {/* Arms: puffy sleeves, then fists, or mittens in the freezing cold. */}
         {arms.map(([shoulder, elbow, hand], side) => (
-          <g key={side} className={`raver-arm raver-arm-${side ? 'right' : 'left'}${umbrella && side ? ' holding' : ''}`} strokeLinecap="round" fill="none">
+          <g
+            key={side}
+            className={`raver-arm raver-arm-${side ? 'right' : 'left'}${umbrella && side ? ' holding' : ''}${(side ? antic === 'pogo' && !umbrella : anticArm) ? ` antic-arm antic-${antic}` : ''}`}
+            strokeLinecap="round"
+            fill="none"
+          >
             {short ? (
               <>
                 <path d={line([shoulder, elbow, hand])} stroke={LINE} strokeWidth="6.6" />
@@ -204,7 +227,22 @@ export function Raver({ temperature, raining, windSpeed, windDirection }: RaverP
                 <path d={line([along(elbow, hand, 0.8), hand])} stroke={wrapped ? PARKA_DARK : CREAM} strokeWidth="9" strokeLinecap="butt" />
               </>
             )}
+            {side === 0 && antic === 'glowstick' && (
+              <g>
+                <path d={`M${hand[0] + 2} ${hand[1] + 4} L${hand[0] - 4} ${hand[1] - 15}`} stroke={LINE} strokeWidth="5.6" />
+                <path className="raver-glow" d={`M${hand[0] + 2} ${hand[1] + 4} L${hand[0] - 4} ${hand[1] - 15}`} stroke="#9dff5c" strokeWidth="3.4" />
+              </g>
+            )}
             <circle cx={hand[0]} cy={hand[1]} r={wrapped ? 4.8 : 3.6} fill={wrapped ? '#2b2836' : SKIN} stroke={LINE} strokeWidth="1.7" />
+            {side === 0 && antic === 'horns' && (
+              /* Devil horns: index and little finger up at the edges, the rest folded under the thumb. */
+              <g>
+                <path d={`M${hand[0] - 2.7} ${hand[1] - 2.4} L${hand[0] - 3.8} ${hand[1] - 9.6} M${hand[0] + 2.9} ${hand[1] - 2} L${hand[0] + 4.6} ${hand[1] - 8.2}`} stroke={LINE} strokeWidth="3.9" />
+                <path d={`M${hand[0] - 2.7} ${hand[1] - 2.4} L${hand[0] - 3.8} ${hand[1] - 9.6} M${hand[0] + 2.9} ${hand[1] - 2} L${hand[0] + 4.6} ${hand[1] - 8.2}`} stroke={wrapped ? '#2b2836' : SKIN} strokeWidth="2.1" />
+                <path d={`M${hand[0] - 1.6} ${hand[1] - 3} Q${hand[0] + 0.1} ${hand[1] - 5.4} ${hand[0] + 1.8} ${hand[1] - 3}`} fill={wrapped ? '#2b2836' : SKIN} stroke={LINE} strokeWidth="1.2" />
+                <path d={`M${hand[0] - 2.4} ${hand[1] + 0.6} L${hand[0] + 1.9} ${hand[1] + 0.2}`} stroke={LINE} strokeWidth="1" />
+              </g>
+            )}
           </g>
         ))}
 
@@ -248,12 +286,12 @@ export function Raver({ temperature, raining, windSpeed, windDirection }: RaverP
           ) : (
             /* Heavy-lidded eyes, lined dark, under low brows. */
             [54.5, 65.5].map((x, i) => {
-              const wide = shiver !== 'none';
+              const wide = shiver !== 'none' || manic;
               const lid = wide ? 30.8 : 32.2;
               return (
                 <g key={x}>
                   <path d={`M${x - 3.4} 33.6 Q${x} ${wide ? 37.2 : 36} ${x + 3.4} 33.6 L${x + 3.4} ${lid + 0.6} Q${x} ${lid - 0.4} ${x - 3.4} ${lid + 0.6} Z`} fill="#ffffff" />
-                  <circle cx={x + (i ? 0.9 : 1.5)} cy="34.1" r="1.35" fill={LINE} />
+                  <circle cx={manic ? x : x + (i ? 0.9 : 1.5)} cy="34.1" r={manic ? 0.9 : 1.35} fill={LINE} />
                   <path d={`M${x - 3.8} ${lid + 0.8} Q${x} ${lid - 0.8} ${x + 3.8} ${lid + 0.8}`} fill="none" stroke={LINE} strokeWidth="2.1" strokeLinecap="round" />
                   <path d={`M${x - 3.2} 34.3 Q${x} ${wide ? 37.6 : 36.4} ${x + 3.2} 34.3`} fill="none" stroke={LINE} strokeWidth="1.1" strokeLinecap="round" />
                   <path d={i ? `M${x + 3.6} ${lid + 0.8} L${x + 5.8} ${lid - 0.6}` : `M${x - 3.6} ${lid + 0.8} L${x - 5.8} ${lid - 0.6}`} stroke={LINE} strokeWidth="1.7" strokeLinecap="round" />
@@ -264,7 +302,33 @@ export function Raver({ temperature, raining, windSpeed, windDirection }: RaverP
           )}
           <path d="M60 36 Q61.6 38.6 59.6 39.4" fill="none" stroke={LINE} strokeWidth="1.2" strokeLinecap="round" />
           <circle cx="61.2" cy="39.6" r="1.4" fill="none" stroke={CHROME_DARK} strokeWidth="1" />
-          {short ? (
+          {antic === 'horns' ? (
+            /* Mouth wide, tongue out. */
+            <g>
+              <path d="M54.5 42 Q60 41 65.5 42 Q64.5 47.5 60 47.8 Q55.5 47.5 54.5 42 Z" fill="#3a1424" stroke={LINE} strokeWidth="1.5" />
+              <path d="M56.8 44.5 Q60 43.6 63.2 44.5 L62.8 50.5 Q60 53 57.2 50.5 Z" fill="#f2678e" stroke={LINE} strokeWidth="1.3" />
+              <path d="M60 45 L60 50" stroke="#c94470" strokeWidth="0.8" />
+            </g>
+          ) : antic === 'whistle' ? (
+            /* Cheeks puffed round a rave whistle, sound ringing out of it. */
+            <g>
+              <circle cx="52.2" cy="42.2" r="2.8" fill={SKIN} stroke={LINE} strokeWidth="1" opacity="0.95" />
+              <circle cx="67.8" cy="42.2" r="2.8" fill={SKIN} stroke={LINE} strokeWidth="1" opacity="0.95" />
+              <rect x="57.5" y="42.2" width="5" height="3" rx="1" fill={CHROME_DARK} stroke={LINE} strokeWidth="1.1" />
+              <rect x="61.5" y="40.6" width="10" height="6.2" rx="3.1" fill={`url(#${id}-chrome)`} stroke={LINE} strokeWidth="1.3" />
+              <circle cx="67.5" cy="43.7" r="1.3" fill={LINE} />
+              <g className="raver-sound" fill="none" stroke={CREAM} strokeWidth="1.4" strokeLinecap="round">
+                <path d="M75 39 Q78 43.7 75 48.4" />
+                <path d="M79 36.5 Q83.5 43.7 79 50.9" />
+              </g>
+            </g>
+          ) : manic ? (
+            /* A Firestarter snarl. */
+            <g>
+              <path d="M54 43.4 Q57 41 60 42.4 Q63 41 66 43.4 L65.4 46.6 Q60 47.8 54.6 46.6 Z" fill="#ffffff" stroke={LINE} strokeWidth="1.5" />
+              <path d="M56.2 42.2 L56.2 46.8 M58.4 41.9 L58.4 47.2 M60.6 42.3 L60.6 47.3 M62.8 41.9 L62.8 47.1 M54.3 45 L65.7 45" stroke={LINE} strokeWidth="0.7" />
+            </g>
+          ) : short ? (
             <g>
               <path d="M54 42.2 Q60 43.4 66.6 41.4 Q65 47.6 59.6 47.2 Q55 46.8 54 42.2 Z" fill="#ffffff" stroke={LINE} strokeWidth="1.5" />
               <path d="M54.6 44 L66 43.2" stroke={LINE} strokeWidth="0.7" opacity="0.6" />
@@ -292,6 +356,7 @@ export function Raver({ temperature, raining, windSpeed, windDirection }: RaverP
         </g>
 
         {umbrella && <Umbrella />}
+      </g>
       </g>
 
       {/* Breath clouds in the freezing cold. */}

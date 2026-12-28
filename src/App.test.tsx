@@ -342,3 +342,15 @@ test('the raver puts up an umbrella when it is raining, and not for snow', async
   render(<App />);
   expect(await screen.findByRole('img', { name: /^Raver/ })).not.toHaveAccessibleName(/umbrella/);
 });
+
+test('in a gale, the raver’s umbrella blows inside out', async () => {
+  fakeNetwork().forecast({ windSpeed: 45, fallen: { precipitation: 1.1, rain: 1.1 } });
+  render(<App />);
+  expect(await screen.findByRole('img', { name: /umbrella blown inside out/ })).toBeInTheDocument();
+});
+
+test('in the snow, the raver wears a woolly hat', async () => {
+  fakeNetwork().forecast({ temperature: -1, fallen: { precipitation: 0.1, snowfall: 0.2 } });
+  render(<App />);
+  expect(await screen.findByRole('img', { name: /woolly hat/ })).toBeInTheDocument();
+});

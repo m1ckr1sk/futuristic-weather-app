@@ -30,3 +30,31 @@ describe('dressFor in the rain', () => {
     expect(dressFor(14).description).not.toMatch(/umbrella/);
   });
 });
+
+describe('dressFor in a gale', () => {
+  test('his umbrella blows inside out when the Wind Speed reaches Gale strength', () => {
+    expect(dressFor(8, { raining: true, windSpeed: 39 })).toMatchObject({ umbrella: true, insideOut: true });
+    expect(dressFor(8, { raining: true, windSpeed: 39 }).description).toMatch(/umbrella blown inside out/);
+  });
+
+  test('it holds up in anything less', () => {
+    expect(dressFor(8, { raining: true, windSpeed: 38 })).toMatchObject({ umbrella: true, insideOut: false });
+    expect(dressFor(8, { raining: true, windSpeed: 38 }).description).not.toMatch(/inside out/);
+  });
+
+  test('a gale without rain is no reason for an umbrella', () => {
+    expect(dressFor(8, { windSpeed: 50 })).toMatchObject({ umbrella: false, insideOut: false });
+  });
+});
+
+describe('dressFor in the snow', () => {
+  test('pulls a woolly hat down over his hair when it is snowing', () => {
+    expect(dressFor(-1, { snowing: true })).toMatchObject({ hat: true });
+    expect(dressFor(-1, { snowing: true }).description).toMatch(/woolly hat/);
+  });
+
+  test('no hat otherwise', () => {
+    expect(dressFor(-1)).toMatchObject({ hat: false });
+    expect(dressFor(-1).description).not.toMatch(/hat/);
+  });
+});

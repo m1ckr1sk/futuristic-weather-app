@@ -51,8 +51,14 @@ const scenes: { name: string; forecast: FakeForecastOptions; raver: RegExp; cond
   {
     name: 'freezing-snow-noon',
     forecast: { currentTime: NOON, temperature: -2, feelsLike: -9.4, cloudCover: 100, weatherCode: 73, windSpeed: 45, windDirection: 20, fallen: { precipitation: 0.3, snowfall: 0.2 } },
-    raver: /^Raver wrapped up in a coat.*shivering hard$/,
+    raver: /^Raver wrapped up in a coat.*shivering hard, in a woolly hat squashing his hair$/,
     conditions: /Snow, 100% cloud, -2°C, feels like -9°C/,
+  },
+  {
+    name: 'cold-gale-rain-dusk',
+    forecast: { currentTime: DUSK, temperature: 8, feelsLike: 2.1, cloudCover: 100, weatherCode: 65, windSpeed: 48, windDirection: 250, fallen: { precipitation: 2, rain: 2 } },
+    raver: /^Raver in his flag jumper and a scarf, shivering, under an umbrella blown inside out$/,
+    conditions: /Heavy rain, 100% cloud, 8°C, feels like 2°C/,
   },
 ];
 

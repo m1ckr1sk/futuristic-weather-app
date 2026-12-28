@@ -131,6 +131,8 @@ main { display: flex; flex-direction: column; flex: 1; }
 .raver-warm .raver-arm-right.holding { animation: none; }
 .raver-horn-left { transform-origin: 53px 25px; }
 .raver-horn-right { transform-origin: 67px 25px; }
+.raver-hair.squashed .raver-horn-left { transform-origin: 47px 26px; }
+.raver-hair.squashed .raver-horn-right { transform-origin: 73px 26px; }
 .raver-horn { transform: rotate(var(--lean)); }
 .raver-hair.blowing .raver-horn { animation: hair-blow var(--flutter-time) ease-in-out infinite alternate; }
 .raver-hair.blowing .raver-horn-right { animation-delay: calc(var(--flutter-time) * -0.35); }

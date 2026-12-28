@@ -72,6 +72,8 @@ export default function App() {
                 raining={forecast.current.rainRate > 0 && !forecast.current.snowing}
                 windSpeed={forecast.current.windSpeed}
                 windDirection={forecast.current.windDirection}
+                snowing={forecast.current.snowing}
+                night={day < 0.5}
               />
             </>
           ) : failed ? (

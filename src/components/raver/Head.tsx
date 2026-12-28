@@ -1,7 +1,7 @@
 import type { AnticName } from '../../figure/antics';
 import type { Shiver } from '../../figure/dressFor';
 import type { HairInWind } from '../../figure/hairInWind';
-import { CHROME, CHROME_DARK, CREAM, LINE, PARKA, SKIN, type Fills } from './palette';
+import { CHROME, CHROME_DARK, CREAM, LINE, PARKA, SCARF, SCARF_STRIPE, SKIN, type Fills } from './palette';
 
 interface HeadProps {
   hair: HairInWind;
@@ -11,15 +11,17 @@ interface HeadProps {
   short: boolean;
   /** Freezing: headphones over his ears. */
   wrapped: boolean;
+  /** Snowing: a woolly hat squashes his hair out sideways. */
+  hat: boolean;
   fills: Fills;
 }
 
 /** Twin glossy horns of green hair, a hard stare, earrings and a nose ring. */
-export function Head({ hair, shiver, antic, short, wrapped, fills }: HeadProps) {
+export function Head({ hair, shiver, antic, short, wrapped, hat, fills }: HeadProps) {
   const manic = antic === 'twitch';
   return (
     <g className="raver-head">
-      <Hair hair={hair} fill={fills.hair} />
+      <Hair hair={hair} fill={fills.hair} squashed={hat} />
       <ellipse cx="46.5" cy="36" rx="2.6" ry="3.6" fill={SKIN} stroke={LINE} strokeWidth="1.5" />
       <ellipse cx="73.5" cy="36" rx="2.6" ry="3.6" fill={SKIN} stroke={LINE} strokeWidth="1.5" />
       <circle cx="46.8" cy="40.2" r="1.6" fill="none" stroke={CHROME} strokeWidth="1" />
@@ -33,26 +35,40 @@ export function Head({ hair, shiver, antic, short, wrapped, fills }: HeadProps) 
       <circle cx="61.2" cy="39.6" r="1.4" fill="none" stroke={CHROME_DARK} strokeWidth="1" />
       <Mouth antic={antic} short={short} shiver={shiver} chrome={fills.chrome} />
       {wrapped && <Headphones chrome={fills.chrome} />}
+      {hat && <WoollyHat />}
     </g>
   );
 }
 
-function Hair({ hair, fill }: { hair: HairInWind; fill: string }) {
+/** Under a hat, his horns are squashed into tufts poking out at the sides. */
+const HORNS = {
+  up: {
+    left: ['M48 28 Q45 18 42 9 Q50.5 14 58 22 Z', 'M47 24.5 Q45.5 18.5 44 13.5'],
+    right: ['M72 28 Q75 18 78 9 Q69.5 14 62 22 Z', 'M70 22 Q73.5 16.5 75.5 13'],
+  },
+  squashed: {
+    left: ['M48 29 Q41 28 35 30 Q39 24 47 22 Z', 'M45 25 Q41 26 38.5 28'],
+    right: ['M72 29 Q79 28 85 30 Q81 24 73 22 Z', 'M75 25 Q79 26 81.5 28'],
+  },
+};
+
+function Hair({ hair, fill, squashed }: { hair: HairInWind; fill: string; squashed: boolean }) {
+  const horns = HORNS[squashed ? 'squashed' : 'up'];
+  // Held down by the hat, the tufts only stir in the wind.
+  const give = squashed ? 0.3 : 1;
   const style = {
-    '--lean': `${hair.lean}deg`,
-    '--flutter': `${hair.flutter}deg`,
+    '--lean': `${hair.lean * give}deg`,
+    '--flutter': `${hair.flutter * give}deg`,
     '--flutter-time': `${hair.flutterSeconds}s`,
   } as React.CSSProperties;
   return (
-    <g className={`raver-hair${hair.flutter > 0 ? ' blowing' : ''}`} style={style} fill={fill} stroke={LINE} strokeWidth="1.8">
-      <g className="raver-horn raver-horn-left">
-        <path d="M48 28 Q45 18 42 9 Q50.5 14 58 22 Z" />
-        <path d="M47 24.5 Q45.5 18.5 44 13.5" fill="none" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="1.4" strokeLinecap="round" />
-      </g>
-      <g className="raver-horn raver-horn-right">
-        <path d="M72 28 Q75 18 78 9 Q69.5 14 62 22 Z" />
-        <path d="M70 22 Q73.5 16.5 75.5 13" fill="none" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="1.4" strokeLinecap="round" />
-      </g>
+    <g className={`raver-hair${hair.flutter > 0 ? ' blowing' : ''}${squashed ? ' squashed' : ''}`} style={style} fill={fill} stroke={LINE} strokeWidth="1.8">
+      {(['left', 'right'] as const).map(side => (
+        <g key={side} className={`raver-horn raver-horn-${side}`}>
+          <path d={horns[side][0]} />
+          <path d={horns[side][1]} fill="none" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="1.4" strokeLinecap="round" />
+        </g>
+      ))}
     </g>
   );
 }
@@ -149,6 +165,19 @@ function Headphones({ chrome }: { chrome: string }) {
       <ellipse cx="74" cy="36" rx="4.6" ry="6" fill={PARKA} />
       <ellipse cx="45" cy="36" rx="2" ry="3.4" fill={chrome} strokeWidth="1" />
       <ellipse cx="75" cy="36" rx="2" ry="3.4" fill={chrome} strokeWidth="1" />
+    </g>
+  );
+}
+
+/** A striped woolly hat with a bobble, pulled down to his brows. */
+function WoollyHat() {
+  return (
+    <g className="raver-hat" stroke={LINE} strokeWidth="1.8" strokeLinejoin="round">
+      <path d="M45.5 25 Q45 11 60 10.5 Q75 11 74.5 25 Z" fill={SCARF} />
+      <path d="M49 17 Q60 13.5 71 17" fill="none" stroke={SCARF_STRIPE} strokeWidth="2.2" />
+      <rect x="44" y="21" width="32" height="6" rx="3" fill={SCARF_STRIPE} />
+      <path d="M49 21.5 L49 26.5 M54 21.2 L54 26.8 M60 21 L60 27 M66 21.2 L66 26.8 M71 21.5 L71 26.5" stroke={LINE} strokeWidth="0.7" opacity="0.5" />
+      <circle cx="60" cy="8.5" r="4.5" fill={CREAM} />
     </g>
   );
 }

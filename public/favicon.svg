@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Wind streaks in the Wind Band colours, blowing across a night tile, as on the app's background. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#12233d"/>
+      <stop offset="1" stop-color="#060b14"/>
+    </linearGradient>
+    <linearGradient id="calm" gradientUnits="userSpaceOnUse" x1="9" y1="35" x2="31" y2="13">
+      <stop offset="0" stop-color="#2a9fd6" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#2a9fd6"/>
+    </linearGradient>
+    <linearGradient id="breezy" gradientUnits="userSpaceOnUse" x1="10" y1="54" x2="48" y2="16">
+      <stop offset="0" stop-color="#1fae7a" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#3ee06a"/>
+    </linearGradient>
+    <linearGradient id="strong" gradientUnits="userSpaceOnUse" x1="30" y1="58" x2="53" y2="35">
+      <stop offset="0" stop-color="#cf8a0e" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#f2a93b"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#tile)"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M9 35 L31 13" stroke="url(#calm)" stroke-width="6"/>
+    <path d="M10 54 L48 16" stroke="url(#breezy)" stroke-width="7.5"/>
+    <path d="M30 58 L53 35" stroke="url(#strong)" stroke-width="6"/>
+  </g>
+</svg>

@@ -5,11 +5,12 @@ A personal, wind-focused weather app for anywhere in the UK, live at [weather.wh
 ## What's on the screen
 
 - **The wind now**: speed, gusts and direction, coloured by Wind Band (Calm, Breezy, Strong, Gale), in mph, knots, km/h or m/s.
+- **The conditions**: the sky, Cloud Cover and temperature, with what it feels like when wind chill makes a difference, and today's sunrise and sunset.
 - **The background** moves with the weather. Streaks blow the way the wind is going, rain or snow falls at the current rate, and clouds drift across in proportion to the cloud cover. The sky follows sunrise and sunset at the Place, blue by day, glowing at dusk and black at night, and greys over as the cloud thickens.
-- **The raver**, a cartoon with green hair horns and a flag jumper, dresses for the temperature. When freezing he wears a parka, scarf and headphones and shivers hard. When warm he wears shorts and wraparound shades and dances. In the rain he holds an umbrella with an ant on it, and his hair blows with the wind. Now and then he breaks into a rave antic: devil horns, a glowstick, a whistle, a pogo or a twitch. With reduced motion turned on, he keeps still.
-- **The next 48 hours** as a graph of wind speed and gusts, with strips for wind direction, cloud and rain.
+- **The raver**, a cartoon with green hair horns and a flag jumper, dresses for the temperature. When freezing he wears a parka, scarf and headphones and shivers hard. When warm he wears shorts and wraparound shades and dances. In the rain he holds an umbrella with an ant on it, which blows inside out in a gale. When it snows he wears a woolly hat that squashes his horns. His hair blows with the wind. Now and then he breaks into a rave antic: devil horns, a glowstick (more often at night), a whistle, a pogo or a twitch. With reduced motion turned on, he keeps still.
+- **The next 48 hours** as a graph of wind speed and gusts, with strips for wind direction, cloud and rain. Hours when gusts reach Gale strength are shaded, and listed above the graph.
 - **The Daily Peak** wind for each of the next seven days.
-- A **UK map** with the Place pinned, and a search for any UK Place, which is remembered.
+- A **UK map** with the Place pinned, a search for any UK Place, and a **Use my location** button. The chosen Place is remembered. Your location is rounded to about 100 m and only sent to Open-Meteo for the forecast. It's shown by its coordinates, as Open-Meteo can't name a position.
 
 The last forecast for each of the five most recent Places is kept in the browser. It shows at once when you come back, then is refreshed. Forecasts more than three hours old aren't shown.
 
@@ -35,7 +36,7 @@ While running `npm run dev`, add `?antic=horns` (or `glowstick`, `whistle`, `pog
 ## Tests
 
 - **Vitest** (`src/**/*.test.ts(x)`) tests the rules, the Open-Meteo adapter with `fetch` faked, and the whole screen in jsdom with the network faked (`src/test/fakeNetwork.ts`). It runs at most four test files at once, because starting more jsdom workers together can fail with "failed to find the current suite". If that message still appears, stop any running dev server and try again.
-- **Playwright** (`e2e/`) opens the app in Chromium on desktop and phone sizes, with Open-Meteo faked, and checks each outfit, day, dusk and night, rain, snow and every antic. Each scene asserts what's shown, checks that nothing logs an error, and compares a screenshot. The moving canvas is hidden from screenshots. The committed screenshots are from Windows. CI skips the screenshot comparison, because fonts render differently on Linux, but runs the rest. After an intended change to the look, run `npx playwright test --update-snapshots` and check the new images before committing them.
+- **Playwright** (`e2e/`) opens the app in Chromium on desktop and phone sizes, with Open-Meteo faked, and checks each outfit, day, dusk and night, rain, a gale, snow, every antic and the location button. Each scene asserts what's shown, checks that nothing logs an error, and compares a screenshot. They run with reduced motion, which draws the background once instead of animating it, and the background is hidden from screenshots. The committed screenshots are from Windows. CI skips the screenshot comparison, because fonts render differently on Linux, but runs the rest. After an intended change to the look, run `npx playwright test --update-snapshots` and check the new images before committing them.
 
 Pull requests run typecheck, both test suites, the build and a compile of the Bicep template (the **Check** workflow).
 

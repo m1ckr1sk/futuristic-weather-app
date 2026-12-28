@@ -104,6 +104,15 @@ main { display: flex; flex-direction: column; flex: 1; }
 .raver-warm .raver-arm-left { transform-origin: 47px 57px; animation: pump 0.86s ease-in-out infinite alternate; }
 .raver-warm .raver-arm-right { transform-origin: 73px 57px; animation: pump 0.86s ease-in-out infinite alternate-reverse; }
 .raver-warm .raver-arm-right.holding { animation: none; }
+.raver-horn-left { transform-origin: 54px 31px; }
+.raver-horn-right { transform-origin: 66px 31px; }
+.raver-horn { transform: rotate(var(--lean)); }
+.raver-hair.blowing .raver-horn { animation: hair-blow var(--flutter-time) ease-in-out infinite alternate; }
+.raver-hair.blowing .raver-horn-right { animation-delay: calc(var(--flutter-time) * -0.35); }
+@keyframes hair-blow {
+  from { transform: rotate(calc(var(--lean) - var(--flutter))); }
+  to { transform: rotate(calc(var(--lean) + var(--flutter))); }
+}
 .raver-breath circle { opacity: 0; animation: breath 2.4s ease-out infinite; }
 .raver-breath circle:nth-child(2) { animation-delay: 0.15s; }
 .raver-breath circle:nth-child(3) { animation-delay: 0.3s; }

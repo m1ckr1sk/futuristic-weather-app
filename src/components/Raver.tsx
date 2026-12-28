@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { dressFor } from '../figure/dressFor';
+import { hairInWind } from '../figure/hairInWind';
 
 const INK = '#e8f1f5';
 const HAIR = '#3ddc5c';
@@ -64,9 +65,24 @@ const line = (points: [number, number][]) => points.map(([x, y], i) => `${i ? 'L
  * A stick-figure raver with twin green hair spikes and a flag jumper, dressed for the
  * temperature: wrapped up and shivering in the cold, in shorts and dancing when it is warm.
  */
-export function Raver({ temperature, raining }: { temperature: number; raining: boolean }) {
+interface RaverProps {
+  temperature: number;
+  raining: boolean;
+  /** mph; his hair bends and whips more as it strengthens. */
+  windSpeed: number;
+  /** Degrees the wind comes from; his hair bends the way it is going. */
+  windDirection: number;
+}
+
+export function Raver({ temperature, raining, windSpeed, windDirection }: RaverProps) {
   const id = useId();
   const { outfit, shiver, umbrella, description } = dressFor(temperature, { raining });
+  const hair = hairInWind(windSpeed, windDirection);
+  const hairStyle = {
+    '--lean': `${hair.lean}deg`,
+    '--flutter': `${hair.flutter}deg`,
+    '--flutter-time': `${hair.flutterSeconds}s`,
+  } as React.CSSProperties;
   const wrapped = outfit === 'freezing';
   const pose = outfit === 'warm' ? 'rave' : outfit === 'mild' ? 'down' : 'hug';
   // With an umbrella his right hand holds the handle beside him.
@@ -142,8 +158,17 @@ export function Raver({ temperature, raining }: { temperature: number; raining: 
 
         {/* Head: twin horns of green hair, heavy eyeliner and a nose ring. */}
         <g className="raver-head">
-          <path d="M51 33 L37 4 L58 28 Z M69 33 L83 4 L62 28 Z" fill={HAIR} stroke="#178a33" strokeWidth="1.2" strokeLinejoin="round" />
-          <path d="M51 35 L46 26 L54 31 Z M69 35 L74 26 L66 31 Z" fill={HAIR} stroke="#178a33" strokeWidth="1" strokeLinejoin="round" />
+          {/* Each horn pivots at its root, bent over by the wind and whipping in it. */}
+          <g className={`raver-hair${hair.flutter > 0 ? ' blowing' : ''}`} style={hairStyle} fill={HAIR} stroke="#178a33" strokeLinejoin="round">
+            <g className="raver-horn raver-horn-left">
+              <path d="M51 33 L37 4 L58 28 Z" strokeWidth="1.2" />
+              <path d="M51 35 L46 26 L54 31 Z" strokeWidth="1" />
+            </g>
+            <g className="raver-horn raver-horn-right">
+              <path d="M69 33 L83 4 L62 28 Z" strokeWidth="1.2" />
+              <path d="M69 35 L74 26 L66 31 Z" strokeWidth="1" />
+            </g>
+          </g>
           <circle cx="60" cy="38" r="10.5" fill={SKIN} stroke={INK} strokeWidth="1.4" />
           <g fill="#111">
             <ellipse cx="56" cy="36.5" rx="2.1" ry="1.4" />

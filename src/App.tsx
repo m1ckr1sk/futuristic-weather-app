@@ -59,7 +59,12 @@ export default function App() {
                 <Freshness updatedAt={updatedAt} failed={failed} onRetry={retry} />
               </p>
               <WindNow current={forecast.current} unit={unit} />
-              <Raver temperature={forecast.current.temperature} raining={forecast.current.rainRate > 0 && !forecast.current.snowing} />
+              <Raver
+                temperature={forecast.current.temperature}
+                raining={forecast.current.rainRate > 0 && !forecast.current.snowing}
+                windSpeed={forecast.current.windSpeed}
+                windDirection={forecast.current.windDirection}
+              />
             </>
           ) : failed ? (
             <p className="conditions problem" role="alert">

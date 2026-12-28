@@ -14,6 +14,8 @@ describe('dressFor', () => {
     expect(dressFor(0).description).toMatch(/coat, scarf, earmuffs and mittens/);
     expect(dressFor(6).description).toMatch(/scarf/);
     expect(dressFor(24).description).toMatch(/shorts/);
+    expect(dressFor(24).description).toMatch(/wraparound shades/);
+    expect(dressFor(14).description).not.toMatch(/shades/);
   });
 });
 

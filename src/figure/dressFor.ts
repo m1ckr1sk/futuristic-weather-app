@@ -25,5 +25,5 @@ function dressForTemperature(t: number): Omit<Dress, 'umbrella'> {
     return { outfit: 'cold', shiver: 'slight', description: 'Raver in his flag jumper and a scarf, shivering' };
   if (t < 18)
     return { outfit: 'mild', shiver: 'none', description: 'Raver in his flag jumper and jeans' };
-  return { outfit: 'warm', shiver: 'none', description: 'Raver in a flag T-shirt and shorts, dancing' };
+  return { outfit: 'warm', shiver: 'none', description: 'Raver in a flag T-shirt, shorts and wraparound shades, dancing' };
 }

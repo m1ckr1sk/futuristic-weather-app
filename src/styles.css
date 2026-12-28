@@ -95,17 +95,17 @@ main { display: flex; flex-direction: column; flex: 1; }
 .pin-pulse { fill: var(--band-sky); transform-origin: center; transform-box: fill-box; animation: pulse 2.4s ease-out infinite; }
 @keyframes pulse { from { opacity: 0.7; transform: scale(1); } to { opacity: 0; transform: scale(3.4); } }
 /* The raver: shivers in the cold, sways when mild, dances when warm. */
-.raver { grid-area: raver; align-self: end; height: 238px; overflow: visible; margin-bottom: 4px; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35)); }
+.raver { grid-area: raver; align-self: end; height: 238px; overflow: visible; margin-bottom: 4px; filter: drop-shadow(0 0 1.5px rgba(232, 241, 245, 0.55)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.4)); }
 .raver * { transform-box: view-box; }
 .shiver-hard .raver-body { animation: shiver 0.09s linear infinite alternate; }
 .shiver-slight .raver-body { animation: shiver-slight 1.6s linear infinite; }
 .raver-mild .raver-body { transform-origin: 60px 155px; animation: sway 3.2s ease-in-out infinite alternate; }
 .raver-warm .raver-body { animation: bounce 0.43s ease-in-out infinite alternate; }
-.raver-warm .raver-arm-left { transform-origin: 47px 57px; animation: pump 0.86s ease-in-out infinite alternate; }
-.raver-warm .raver-arm-right { transform-origin: 73px 57px; animation: pump 0.86s ease-in-out infinite alternate-reverse; }
+.raver-warm .raver-arm-left { transform-origin: 47px 58px; animation: pump 0.86s ease-in-out infinite alternate; }
+.raver-warm .raver-arm-right { transform-origin: 73px 58px; animation: pump 0.86s ease-in-out infinite alternate-reverse; }
 .raver-warm .raver-arm-right.holding { animation: none; }
-.raver-horn-left { transform-origin: 54px 31px; }
-.raver-horn-right { transform-origin: 66px 31px; }
+.raver-horn-left { transform-origin: 53px 25px; }
+.raver-horn-right { transform-origin: 67px 25px; }
 .raver-horn { transform: rotate(var(--lean)); }
 .raver-hair.blowing .raver-horn { animation: hair-blow var(--flutter-time) ease-in-out infinite alternate; }
 .raver-hair.blowing .raver-horn-right { animation-delay: calc(var(--flutter-time) * -0.35); }

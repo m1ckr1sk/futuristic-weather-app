@@ -206,6 +206,27 @@ test('the conditions line gives the Cloud Cover', async () => {
   expect(screen.getByText(/Overcast, 100% cloud, 9°C/)).toBeInTheDocument();
 });
 
+describe('Gale-strength gusts in the next 48 hours', () => {
+  // The fake forecast starts at 17:00 on Friday 18 December; hour i is i hours after midnight.
+  const galeBetween = (...runs: [number, number][]) => (i: number) => (runs.some(([a, b]) => i >= a && i <= b) ? 30 : 10);
+
+  test('says when gusts reach Gale strength', async () => {
+    fakeNetwork().forecast({ hourlySpeed: galeBetween([20, 22], [46, 49]) }); // Gusts are 1.5 × the Wind Speed
+    render(<App />);
+    await windNow();
+
+    expect(screen.getByText('Gusts at Gale strength Fri 20:00–23:00, Sat 22:00–Sun 02:00')).toBeInTheDocument();
+  });
+
+  test('says nothing about them on a gentler day', async () => {
+    fakeNetwork().forecast({ hourlySpeed: () => 10 });
+    render(<App />);
+    await windNow();
+
+    expect(screen.queryByText(/Gale strength/)).not.toBeInTheDocument();
+  });
+});
+
 describe('feels like', () => {
   test('the conditions line says what the temperature feels like', async () => {
     fakeNetwork().forecast({ cloudCover: 100, temperature: 6.8, feelsLike: 2.4 });

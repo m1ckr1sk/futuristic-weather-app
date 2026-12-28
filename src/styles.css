@@ -178,6 +178,9 @@ main { display: flex; flex-direction: column; flex: 1; }
 .legend i { display: inline-block; width: 16px; margin-right: 6px; vertical-align: 0.28em; border-top: 2px solid var(--band); }
 .legend .key-gust { border-top: 8px solid rgba(196, 210, 218, 0.4); vertical-align: -0.02em; }
 .legend .key-rain { width: 6px; border-top: 10px solid #cde4ff; vertical-align: -0.1em; }
+.legend .gale-note { flex-basis: 100%; color: var(--soft); }
+.legend .key-gale { width: 12px; border-top: 10px solid rgba(229, 64, 126, 0.45); vertical-align: -0.1em; }
+.gale-gust { fill: #e5407e; fill-opacity: 0.16; }
 .rain-bar { fill: #cde4ff; opacity: 0.75; }
 .cloud-cell { fill: #d6dee8; }
 .legend .key-cloud { width: 14px; border-top: 6px solid rgba(214, 222, 232, 0.5); vertical-align: 0.05em; }

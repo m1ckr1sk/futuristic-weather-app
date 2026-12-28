@@ -1,0 +1,6 @@
+{
+  // The Playwright checks run in Node, so they get Node's types; the app doesn't.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["e2e", "playwright.config.ts", "src/weather/fakeOpenMeteo.ts"]
+}

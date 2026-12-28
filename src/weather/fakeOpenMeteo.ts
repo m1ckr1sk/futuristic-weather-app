@@ -16,6 +16,10 @@ export interface FakeForecastOptions {
   cloudCover?: number;
   /** Cloud Cover in each hour of the forecast, in %. */
   hourlyCloud?: (i: number) => number;
+  /** Degrees the wind blows from now and in every hour. */
+  windDirection?: number;
+  /** WMO weather code now, which names the conditions. */
+  weatherCode?: number;
 }
 
 export function fakeForecastResponse(o: FakeForecastOptions = {}) {
@@ -32,9 +36,9 @@ export function fakeForecastResponse(o: FakeForecastOptions = {}) {
       time: currentTime,
       wind_speed_10m: speed,
       wind_gusts_10m: speed * 1.5,
-      wind_direction_10m: 228,
+      wind_direction_10m: o.windDirection ?? 228,
       temperature_2m: o.temperature ?? 9.3,
-      weather_code: 3,
+      weather_code: o.weatherCode ?? 3,
       precipitation: o.fallen?.precipitation ?? 0,
       rain: o.fallen?.rain ?? 0,
       showers: o.fallen?.showers ?? 0,
@@ -45,7 +49,7 @@ export function fakeForecastResponse(o: FakeForecastOptions = {}) {
       time: hourly.map(i => `${date(Math.floor(i / 24))}T${pad(i % 24)}:00`),
       wind_speed_10m: hourly.map(hourSpeed),
       wind_gusts_10m: hourly.map(i => hourSpeed(i) * 1.5),
-      wind_direction_10m: hourly.map(() => 228),
+      wind_direction_10m: hourly.map(() => o.windDirection ?? 228),
       precipitation: hourly.map(o.hourlyRain ?? (() => 0)),
       cloud_cover: hourly.map(o.hourlyCloud ?? (() => 100)),
     },

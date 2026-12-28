@@ -6,6 +6,8 @@ export default defineConfig({
   plugins: [react()],
   server: { port: 3000 },
   test: {
+    // The browser checks in e2e/ run under Playwright instead.
+    include: ['src/**/*.test.{ts,tsx}'],
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     restoreMocks: true,

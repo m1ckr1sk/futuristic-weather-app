@@ -6,7 +6,8 @@ const FIRST_WAIT = { shortest: 4, longest: 8 };
 
 /**
  * The antic the raver is doing right now, or null between them. None for people who
- * prefer reduced motion. While developing, ?antic=<name> holds one antic on screen.
+ * prefer reduced motion. While developing, ?antic=<name> holds one antic on screen,
+ * and ?antic=none holds him without any.
  */
 export function useAntic(): AnticName | null {
   const [antic, setAntic] = useState<AnticName | null>(null);
@@ -19,6 +20,7 @@ export function useAntic(): AnticName | null {
         setAntic(found.name);
         return;
       }
+      if (held === 'none') return;
     }
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
 
